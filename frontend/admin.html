@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Administrador — ML Académico Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-deep:    #060D1F;
+      --bg-surface: #0D1728;
+      --bg-card:    #111C2E;
+      --bg-card2:   #152033;
+      --border:     #1E2F48;
+      --border-2:   #243649;
+      --blue:       #0EA5E9;
+      --blue-dim:   #0369A1;
+      --violet:     #8B5CF6;
+      --teal:       #14B8A6;
+      --green:      #4ADE80;
+      --yellow:     #FBBF24;
+      --red:        #F87171;
+      --text-1:     #F0F6FF;
+      --text-2:     #94A3B8;
+      --text-3:     #4A6080;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg-deep);
+      color: var(--text-1);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(14,165,233,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(14,165,233,.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 28px;
+      height: 60px;
+      background: rgba(6,13,31,0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      color: var(--text-1);
+    }
+
+    .brand-text span {
+      font-size: 11px;
+      color: var(--text-3);
+      font-weight: 500;
+    }
+
+    #adminName {
+      font-size: 12px;
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .status-live {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-3);
+      font-weight: 500;
+    }
+
+    .dot-live {
+      width: 6px; height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: blink 2s infinite;
+    }
+
+    @keyframes blink {
+      0%,100% { opacity:1; } 50% { opacity:.3; }
+    }
+
+    /* ── LAYOUT ── */
+    .shell {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: calc(100vh - 60px);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── SIDEBAR ── */
+    nav {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-section-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      padding: 0 10px;
+      margin-bottom: 6px;
+      margin-top: 8px;
+    }
+
+    .nav-section-label:first-child { margin-top: 0; }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-2);
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      transition: background .15s, color .15s;
+    }
+
+    .nav-link .nav-icon { font-size: 15px; flex-shrink: 0; }
+
+    .nav-link:hover {
+      background: rgba(14,165,233,.08);
+      color: var(--text-1);
+    }
+
+    .nav-link.active {
+      background: rgba(14,165,233,.12);
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    .nav-bottom {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── MAIN ── */
+    main {
+      padding: 24px;
+      display: grid;
+      gap: 20px;
+      align-content: start;
+      overflow-x: hidden;
+    }
+
+    .view { display: none; }
+    .view.active { display: grid; gap: 20px; }
+
+    /* ── SECTION CARD ── */
+    section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+    .section-head h2 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      color: var(--text-1);
+      margin-bottom: 3px;
+    }
+
+    .section-head p {
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    h2 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      margin-bottom: 16px;
+    }
+
+    /* ── PILL / TAG ── */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .03em;
+    }
+
+    .pill-green  { background: rgba(74,222,128,.12); color: var(--green); }
+    .pill-yellow { background: rgba(251,191,36,.12);  color: var(--yellow); }
+    .pill-red    { background: rgba(248,113,113,.12); color: var(--red); }
+    .pill-blue   { background: rgba(14,165,233,.12);  color: var(--blue); }
+    .pill-dot { width:5px; height:5px; border-radius:50%; background:currentColor; }
+
+    /* ── METRICS ── */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .metric {
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .metric label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--text-3);
+      margin-bottom: 8px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -.04em;
+      color: var(--text-1);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .metric small {
+      font-size: 11px;
+      color: var(--text-3);
+    }
+
+    /* ── ERP LAYOUT ── */
+    .erp-layout {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 16px;
+    }
+
+    .panel-grid { display: grid; gap: 16px; }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    /* ── PROGRESS ── */
+    .progress-group { display: flex; flex-direction: column; gap: 14px; }
+
+    .progress-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-2);
+      margin-bottom: 6px;
+    }
+
+    .progress-item label strong {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-1);
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--blue), var(--violet));
+      transition: width .6s ease;
+    }
+
+    /* ── TABLES ── */
+    table { width: 100%; border-collapse: collapse; }
+
+    th, td {
+      padding: 9px 12px;
+      text-align: left;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--text-3);
+      background: transparent;
+    }
+
+    td { color: var(--text-2); }
+    td:first-child { color: var(--text-1); font-weight: 500; }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(14,165,233,.03); }
+
+    /* ── MODULE LIST ── */
+    .module-list, .quick-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .module-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .module-item strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-1);
+      margin-bottom: 2px;
+    }
+
+    .module-item span { font-size: 11px; color: var(--text-3); }
+
+    /* Quick action buttons */
+    button.quick-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      font: inherit;
+      color: var(--text-1);
+      width: 100%;
+      transition: border-color .2s, background .2s;
+    }
+
+    button.quick-item:hover {
+      border-color: rgba(14,165,233,.4);
+      background: rgba(14,165,233,.04);
+    }
+
+    button.quick-item strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    button.quick-item span { font-size: 11px; color: var(--text-3); }
+
+    /* ── FORMS ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    input, select {
+      min-height: 38px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-1);
+      font: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    input::placeholder { color: var(--text-3); }
+
+    input:focus, select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(14,165,233,.1);
+    }
+
+    select option { background: var(--bg-card); }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 8px 18px;
+      border-radius: 8px;
+      border: none;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .2s, transform .15s;
+    }
+
+    .btn:hover { opacity: .88; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-secondary { background: var(--bg-card2); color: var(--text-2); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(248,113,113,.15); color: var(--red); border: 1px solid rgba(248,113,113,.25); }
+    .btn-logout { background: transparent; color: var(--text-3); border: 1px solid var(--border); }
+    .btn-logout:hover { border-color: var(--red); color: var(--red); opacity: 1; }
+
+    /* ── MESSAGE ── */
+    .message {
+      min-height: 22px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+
+    /* ── RISK VIEW ── */
+    .risk-layout {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 16px;
+    }
+
+    .risk-result {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .risk-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      background: rgba(14,165,233,.12);
+      color: var(--blue);
+      border: 1px solid rgba(14,165,233,.25);
+      width: fit-content;
+    }
+
+    #riskScore {
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: -.04em;
+      color: var(--text-1);
+      line-height: 1;
+    }
+
+    #riskRecommendation {
+      font-size: 13px;
+      color: var(--text-2);
+      line-height: 1.6;
+    }
+
+    .edit {
+      background: rgba(14,165,233,.12);
+      color: #0EA5E9;
+      border: 1px solid rgba(14,165,233,.25);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity .2s;
+    }
+
+    .edit:hover { opacity: .8; }
+
+      .btn-cancel {
+        background: rgba(74,222,128,.1);
+        color: #4ADE80;
+        border: 1px solid rgba(74,222,128,.25);
+        border-radius: 8px;
+        padding: 8px 18px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        transition: opacity .2s;
+      }
+
+      .btn-cancel:hover { opacity: .8; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+      nav { border-right: none; border-bottom: 1px solid var(--border); flex-direction: row; flex-wrap: wrap; padding: 10px; gap: 6px; }
+      .nav-section-label { display: none; }
+      .nav-bottom { margin-top: 0; padding-top: 0; border-top: none; }
+      .dashboard-grid { grid-template-columns: 1fr 1fr; }
+      .erp-layout, .split-grid, .risk-layout { grid-template-columns: 1fr; }
+      header { padding: 0 16px; }
+      main { padding: 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .dot-live, .blink { animation: none; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="brand">
+    <div class="brand-icon">🤖</div>
+    <div class="brand-text">
+      <h1>ML Académico Pro</h1>
+      <span>Panel Administrador · <span id="adminName">Cargando...</span></span>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <div class="status-live">
+      <div class="dot-live"></div>
+      Sistema operativo
+    </div>
+    <button class="btn btn-logout" id="logoutBtn">Salir →</button>
+  </div>
+</header>
+
+<!-- SHELL -->
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <nav>
+    <div class="nav-section-label">Principal</div>
+
+    <button class="nav-link active" data-view="dashboardView">
+      <span class="nav-icon">📊</span> Dashboard
+    </button>
+    <button class="nav-link" data-view="usersView">
+      <span class="nav-icon">👥</span> Usuarios
+    </button>
+    <button class="nav-link" data-view="studentsView">
+      <span class="nav-icon">🎓</span> Estudiantes
+    </button>
+    <button class="nav-link" data-view="riskView">
+      <span class="nav-icon">🤖</span> Predicción IA
+    </button>
+
+    <div class="nav-bottom">
+      <div class="nav-section-label">Sistema</div>
+      <button class="nav-link" style="color:var(--text-3);font-size:12px;">
+        <span class="nav-icon">🔗</span> API · localhost:5000
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- ══════════════ DASHBOARD ══════════════ -->
+    <div class="view active" id="dashboardView">
+
+      <section>
+        <div class="section-head">
+          <div>
+            <h2>Dashboard institucional</h2>
+            <p>Vista general de gestión académica, usuarios y alertas operativas.</p>
+          </div>
+          <span class="pill pill-green"><span class="pill-dot"></span> Operativo</span>
+        </div>
+      </section>
+
+      <section>
+        <div class="dashboard-grid">
+          <div class="metric">
+            <label>Total usuarios</label>
+            <strong id="totalUsers">—</strong>
+            <small>Cuentas activas</small>
+          </div>
+          <div class="metric">
+            <label>Administradores</label>
+            <strong id="totalAdmins">—</strong>
+            <small>Gestión y configuración</small>
+          </div>
+          <div class="metric">
+            <label>Profesores</label>
+            <strong id="totalTeachers">—</strong>
+            <small>Seguimiento académico</small>
+          </div>
+          <div class="metric">
+            <label>Estudiantes</label>
+            <strong id="totalStudents">—</strong>
+            <small>Matrícula monitoreada</small>
+          </div>
+        </div>
+      </section>
+
+      <div class="erp-layout">
+        <div class="panel-grid">
+
+          <section>
+            <h2>Resumen académico</h2>
+            <div class="split-grid">
+              <div class="progress-group">
+                <div class="progress-item">
+                  <label>
+                    <span>Cobertura de estudiantes</span>
+                    <strong id="studentCoverageLabel">0%</strong>
+                  </label>
+                  <div class="progress-track">
+                    <div class="progress-fill" id="studentCoverageBar"></div>
+                  </div>
+                </div>
+                <div class="progress-item">
+                  <label>
+                    <span>Proporción docentes</span>
+                    <strong id="teacherRatioLabel">0%</strong>
+                  </label>
+                  <div class="progress-track">
+                    <div class="progress-fill" id="teacherRatioBar"></div>
+                  </div>
+                </div>
+              </div>
+
+              <table>
+                <thead>
+                  <tr><th>Indicador</th><th>Estado</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Modelo predictivo</td>
+                    <td><span class="pill pill-yellow">Reglas iniciales</span></td>
+                  </tr>
+                  <tr>
+                    <td>Base de datos</td>
+                    <td><span class="pill pill-green">Conectada</span></td>
+                  </tr>
+                  <tr>
+                    <td>Reconocimiento facial</td>
+                    <td><span class="pill pill-yellow">Pendiente</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section>
+            <h2>Últimos registros</h2>
+            <table>
+              <thead>
+                <tr><th>Tipo</th><th>Nombre</th><th>Detalle</th></tr>
+              </thead>
+              <tbody id="recentBody">
+                <tr><td colspan="3" style="color:var(--text-3)">Sin datos cargados</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+        </div>
+
+        <div class="panel-grid">
+
+          <section>
+            <h2>Estado de módulos</h2>
+            <div class="module-list">
+              <div class="module-item">
+                <div><strong>Administración</strong><span>Usuarios y perfiles</span></div>
+                <span class="pill pill-green">Activo</span>
+              </div>
+              <div class="module-item">
+                <div><strong>Gestión académica</strong><span>Estudiantes y seguimiento</span></div>
+                <span class="pill pill-green">Activo</span>
+              </div>
+              <div class="module-item">
+                <div><strong>Predicción IA</strong><span>Evaluación de riesgo</span></div>
+                <span class="pill pill-yellow">Inicial</span>
+              </div>
+              <div class="module-item">
+                <div><strong>Asistencia facial</strong><span>Cámara y reconocimiento</span></div>
+                <span class="pill pill-yellow">Pendiente</span>
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <h2>Acciones rápidas</h2>
+            <div class="quick-list">
+              <button class="quick-item" data-view-target="usersView">
+                <div><strong>Registrar usuario</strong><span>Admin, profesor o estudiante</span></div>
+                <span class="pill pill-blue">Abrir →</span>
+              </button>
+              <button class="quick-item" data-view-target="studentsView">
+                <div><strong>Registrar estudiante</strong><span>Ficha académica básica</span></div>
+                <span class="pill pill-blue">Abrir →</span>
+              </button>
+              <button class="quick-item" data-view-target="riskView">
+                <div><strong>Calcular riesgo IA</strong><span>Simulación de predicción</span></div>
+                <span class="pill pill-blue">Abrir →</span>
+              </button>
+            </div>
+          </section>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ══════════════ USUARIOS ══════════════ -->
+    <div class="view" id="usersView">
+      <section>
+        <div class="section-head">
+          <div>
+            <h2>Gestión de usuarios</h2>
+            <p>Crea y administra cuentas del sistema por rol.</p>
+          </div>
+        </div>
+
+        <form id="userForm" class="form-grid">
+          <input id="userName"     placeholder="Nombre completo" required>
+          <input id="userEmail"    type="email" placeholder="Correo electrónico" required>
+          <input id="userPassword" type="password" placeholder="Contraseña" required>
+          <select id="userRole" required>
+            <option value="admin">Administrador</option>
+            <option value="teacher">Profesor</option>
+            <option value="student">Estudiante</option>
+          </select>
+          <button type="submit" class="btn btn-primary">Crear usuario</button>
+        </form>
+
+        <div class="message" id="userMessage"></div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <!-- ══════════════ ESTUDIANTES ══════════════ -->
+    <div class="view" id="studentsView">
+      <section>
+        <div class="section-head">
+          <div>
+            <h2>Gestión de estudiantes</h2>
+            <p>Registra y administra fichas académicas.</p>
+          </div>
+        </div>
+
+        <form id="studentForm" class="form-grid">
+          <input id="studentCode"      placeholder="Código" required>
+          <input id="studentNames"     placeholder="Nombres" required>
+          <input id="studentLastnames" placeholder="Apellidos" required>
+          <input id="studentCareer"    placeholder="Carrera" required>
+          <input id="studentCycle"     type="number" min="1" placeholder="Ciclo" required>
+          <button type="submit" class="btn btn-primary">Crear estudiante</button>
+        </form>
+
+        <div class="message" id="studentMessage"></div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Código</th><th>Nombres</th><th>Apellidos</th><th>Carrera</th><th>Ciclo</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="studentsBody"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <!-- ══════════════ PREDICCIÓN ══════════════ -->
+    <div class="view" id="riskView">
+      <section>
+        <div class="section-head">
+          <div>
+            <h2>Predicción de riesgo académico</h2>
+            <p>Ingresa los datos del estudiante para calcular su nivel de riesgo con el modelo IA.</p>
+          </div>
+          <span class="pill pill-blue">Modelo activo</span>
+        </div>
+
+        <div class="risk-layout">
+          <div>
+            <form id="riskForm" class="form-grid">
+              <input id="riskAverage"       type="number" min="0" max="20" step="0.1" placeholder="Promedio (0–20)" required>
+              <input id="riskAttendance"    type="number" min="0" max="100" step="1"  placeholder="Asistencia %" required>
+              <input id="riskPending"       type="number" min="0" step="1"            placeholder="Tareas pendientes" required>
+              <input id="riskParticipation" type="number" min="0" max="100" step="1"  placeholder="Participación %" required>
+              <button type="submit" class="btn btn-primary">Calcular riesgo →</button>
+            </form>
+
+            <div style="margin-top:16px;padding:14px;background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;">
+              <p style="font-size:12px;color:var(--text-3);line-height:1.6;">
+                El modelo analiza el promedio de notas, porcentaje de asistencia, tareas pendientes
+                y participación para clasificar el riesgo en <strong style="color:var(--green)">Bajo</strong>,
+                <strong style="color:var(--yellow)">Medio</strong> o <strong style="color:var(--red)">Alto</strong>.
+              </p>
+            </div>
+          </div>
+
+          <div class="risk-result">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-3);">Resultado</div>
+            <span class="risk-badge" id="riskLevel">Sin calcular</span>
+            <div id="riskScore" style="font-size:42px;font-weight:900;letter-spacing:-.04em;color:var(--text-1);line-height:1;">—</div>
+            <p id="riskRecommendation" style="font-size:13px;color:var(--text-2);line-height:1.6;">
+              Completa los datos académicos para obtener una recomendación del modelo.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+</div>
+
+<!-- JS — lógica intacta, solo los botones de eliminar usan las nuevas clases -->
+<script type="module">
+  // Re-exportamos el CSS de los botones eliminar a la clase correcta
+  // Los módulos JS externos usan innerHTML con class="danger" — sobreescribimos con alias
+  const origDanger = document.createElement('style');
+  origDanger.textContent = `.danger { background: rgba(248,113,113,.12) !important; color: var(--red) !important; border: 1px solid rgba(248,113,113,.2) !important; border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; transition: opacity .2s; } .danger:hover { opacity: .8; }`;
+  document.head.appendChild(origDanger);
+</script>
+
+<script type="module" src="/src/admin/main.js"></script>
+
+</body>
+</html>

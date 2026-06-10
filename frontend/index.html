@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ML Académico Pro — Sistema Inteligente de Gestión</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-deep:    #060D1F;
+      --bg-surface: #0D1728;
+      --bg-card:    #111C2E;
+      --bg-card2:   #152033;
+      --border:     #1E2F48;
+      --blue:       #0EA5E9;
+      --blue-dim:   #0369A1;
+      --violet:     #8B5CF6;
+      --violet-dim: #6D28D9;
+      --teal:       #14B8A6;
+      --text-1:     #F0F6FF;
+      --text-2:     #94A3B8;
+      --text-3:     #4A6080;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg-deep);
+      color: var(--text-1);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── GRID NOISE TEXTURE ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(14,165,233,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(14,165,233,.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 56px;
+      height: 64px;
+      background: rgba(6, 13, 31, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: .02em;
+      color: var(--text-1);
+    }
+
+    .logo-icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+
+    nav { display: flex; gap: 28px; align-items: center; }
+
+    nav a {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-2);
+      text-decoration: none;
+      letter-spacing: .02em;
+      transition: color .2s;
+    }
+
+    nav a:hover { color: var(--text-1); }
+
+    .btn-primary {
+      padding: 9px 20px;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: .02em;
+      transition: background .2s, transform .15s;
+    }
+
+    .btn-primary:hover { background: #38BEF8; transform: translateY(-1px); }
+
+    .btn-ghost {
+      padding: 9px 20px;
+      background: transparent;
+      color: var(--text-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color .2s, color .2s;
+    }
+
+    .btn-ghost:hover { border-color: var(--blue); color: var(--text-1); }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: calc(100vh - 64px);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      padding: 80px 56px 60px;
+    }
+
+    /* glow bg */
+    .hero::after {
+      content: '';
+      position: absolute;
+      top: -120px; left: -200px;
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(139,92,246,.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(14,165,233,.1);
+      border: 1px solid rgba(14,165,233,.25);
+      color: var(--blue);
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .pulse {
+      width: 6px; height: 6px;
+      background: var(--blue);
+      border-radius: 50%;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .4; transform: scale(.6); }
+    }
+
+    .hero h1 {
+      font-size: clamp(32px, 4vw, 52px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -.03em;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(90deg, var(--blue), var(--violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-desc {
+      font-size: 16px;
+      color: var(--text-2);
+      line-height: 1.7;
+      max-width: 520px;
+      margin-bottom: 36px;
+    }
+
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 48px; }
+
+    .btn-hero {
+      padding: 13px 28px;
+      background: linear-gradient(135deg, var(--blue), var(--blue-dim));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: .02em;
+      box-shadow: 0 0 24px rgba(14,165,233,.35);
+      transition: box-shadow .2s, transform .15s;
+    }
+
+    .btn-hero:hover { box-shadow: 0 0 40px rgba(14,165,233,.55); transform: translateY(-2px); }
+
+    .hero-meta {
+      display: flex;
+      gap: 32px;
+    }
+
+    .hero-stat span {
+      display: block;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-1);
+      letter-spacing: -.02em;
+    }
+
+    .hero-stat p {
+      font-size: 12px;
+      color: var(--text-3);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    /* right panel: mockup dashboard */
+    .hero-visual {
+      position: relative;
+      z-index: 1;
+    }
+
+    .dashboard-mock {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.04);
+    }
+
+    .mock-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-r { background: #FF5F57; }
+    .dot-y { background: #FFBD2E; }
+    .dot-g { background: #28CA41; }
+
+    .mock-bar-title {
+      margin-left: 8px;
+      font-size: 12px;
+      color: var(--text-3);
+      font-weight: 500;
+    }
+
+    .mock-body { padding: 20px; }
+
+    .mock-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+
+    .mock-kpi {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .mock-kpi label {
+      display: block;
+      font-size: 10px;
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      margin-bottom: 4px;
+    }
+
+    .mock-kpi .val {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+
+    .mock-kpi .trend {
+      font-size: 10px;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .green { color: #4ADE80; }
+    .red   { color: #F87171; }
+    .blue  { color: var(--blue); }
+    .violet { color: var(--violet); }
+
+    .mock-chart {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .mock-chart-label { font-size: 11px; color: var(--text-3); margin-bottom: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+
+    .bars { display: flex; align-items: flex-end; gap: 5px; height: 60px; }
+
+    .bar {
+      flex: 1;
+      border-radius: 4px 4px 0 0;
+      transition: opacity .2s;
+    }
+
+    .mock-list {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .mock-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .mock-row:last-child { border-bottom: none; }
+
+    .mock-row .name { font-weight: 600; color: var(--text-1); }
+    .mock-row .course { color: var(--text-3); font-size: 11px; margin-top: 1px; }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+
+    .badge-alto   { background: rgba(248,113,113,.15); color: #F87171; }
+    .badge-medio  { background: rgba(251,191,36,.15);  color: #FBB F24; color: #FBBF24; }
+    .badge-bajo   { background: rgba(74,222,128,.15);  color: #4ADE80; }
+
+    /* floating accent glow on mockup */
+    .hero-visual::before {
+      content: '';
+      position: absolute;
+      top: 40px; right: -80px;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(14,165,233,.10) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* ── STATS STRIP ── */
+    .stats-strip {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stat-cell {
+      padding: 36px 40px;
+      border-right: 1px solid var(--border);
+    }
+
+    .stat-cell:last-child { border-right: none; }
+
+    .stat-cell .num {
+      font-size: 40px;
+      font-weight: 900;
+      letter-spacing: -.04em;
+      background: linear-gradient(135deg, var(--text-1), var(--text-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .stat-cell .lbl {
+      font-size: 13px;
+      color: var(--text-3);
+      font-weight: 500;
+    }
+
+    /* ── SECTION HEADER ── */
+    .section-eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: clamp(26px, 3vw, 38px);
+      font-weight: 800;
+      letter-spacing: -.03em;
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+
+    .section-sub {
+      font-size: 15px;
+      color: var(--text-2);
+      line-height: 1.7;
+      max-width: 560px;
+    }
+
+    /* ── MODULES ── */
+    .modules-section {
+      position: relative;
+      z-index: 1;
+      padding: 96px 56px;
+    }
+
+    .modules-header { margin-bottom: 56px; }
+
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .module-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      transition: border-color .25s, transform .25s, box-shadow .25s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .module-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--blue), var(--violet));
+      opacity: 0;
+      transition: opacity .25s;
+    }
+
+    .module-card:hover {
+      border-color: rgba(14,165,233,.4);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0,0,0,.4);
+    }
+
+    .module-card:hover::before { opacity: 1; }
+
+    .mod-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      margin-bottom: 18px;
+    }
+
+    .mod-icon-blue   { background: rgba(14,165,233,.12); }
+    .mod-icon-violet { background: rgba(139,92,246,.12); }
+    .mod-icon-teal   { background: rgba(20,184,166,.12); }
+    .mod-icon-orange { background: rgba(251,146,60,.12); }
+    .mod-icon-pink   { background: rgba(236,72,153,.12); }
+    .mod-icon-green  { background: rgba(74,222,128,.12); }
+
+    .mod-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 8px;
+    }
+
+    .module-card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      margin-bottom: 10px;
+    }
+
+    .module-card p {
+      font-size: 13px;
+      color: var(--text-2);
+      line-height: 1.65;
+      margin-bottom: 18px;
+    }
+
+    .mod-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mod-features li {
+      font-size: 12px;
+      color: var(--text-3);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .mod-features li::before {
+      content: '';
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--blue);
+      flex-shrink: 0;
+    }
+
+    /* ── FLOW SECTION ── */
+    .flow-section {
+      position: relative;
+      z-index: 1;
+      padding: 96px 56px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* glow */
+    .flow-section::before {
+      content: '';
+      position: absolute;
+      bottom: -200px; right: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(139,92,246,.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .flow-header { margin-bottom: 64px; }
+
+    .flow-track {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: start;
+      gap: 0;
+      position: relative;
+    }
+
+    /* connecting line */
+    .flow-track::before {
+      content: '';
+      position: absolute;
+      top: 28px;
+      left: calc(10% + 20px);
+      right: calc(10% + 20px);
+      height: 1px;
+      background: linear-gradient(90deg, var(--blue), var(--violet), var(--teal));
+      z-index: 0;
+    }
+
+    .flow-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      padding: 0 8px;
+    }
+
+    .flow-num {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 20px;
+      position: relative;
+      transition: border-color .3s;
+    }
+
+    .flow-step:nth-child(1) .flow-num { border-color: var(--blue); color: var(--blue); }
+    .flow-step:nth-child(2) .flow-num { border-color: #38BFF8; color: #38BFF8; }
+    .flow-step:nth-child(3) .flow-num { border-color: var(--violet); color: var(--violet); }
+    .flow-step:nth-child(4) .flow-num { border-color: #A78BFA; color: #A78BFA; }
+    .flow-step:nth-child(5) .flow-num { border-color: var(--teal); color: var(--teal); }
+
+    .flow-step h4 {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: -.01em;
+    }
+
+    .flow-step p {
+      font-size: 12px;
+      color: var(--text-3);
+      line-height: 1.5;
+    }
+
+    /* ── TECH STACK ── */
+    .tech-section {
+      position: relative;
+      z-index: 1;
+      padding: 96px 56px;
+    }
+
+    .tech-header { margin-bottom: 56px; }
+
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .tech-cell {
+      background: var(--bg-card);
+      padding: 32px;
+      transition: background .2s;
+    }
+
+    .tech-cell:hover { background: var(--bg-card2); }
+
+    .tech-cell-icon { font-size: 28px; margin-bottom: 12px; }
+
+    .tech-cell-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 6px;
+    }
+
+    .tech-cell h4 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .tech-cell p {
+      font-size: 13px;
+      color: var(--text-2);
+      line-height: 1.6;
+    }
+
+    .tech-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .pill {
+      padding: 3px 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 11px;
+      color: var(--text-2);
+      font-weight: 500;
+    }
+
+    /* ── OBJECTIVE SECTION ── */
+    .objective-section {
+      position: relative;
+      z-index: 1;
+      padding: 96px 56px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+    }
+
+    .objectives-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      margin-top: 56px;
+    }
+
+    .objective-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .obj-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      transition: border-color .25s;
+    }
+
+    .obj-item:hover { border-color: rgba(14,165,233,.3); }
+
+    .obj-icon {
+      width: 36px; height: 36px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      background: rgba(14,165,233,.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+
+    .obj-item h4 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .obj-item p {
+      font-size: 12px;
+      color: var(--text-2);
+      line-height: 1.5;
+    }
+
+    /* quote panel */
+    .quote-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quote-panel::before {
+      content: '"';
+      position: absolute;
+      top: -20px; left: 20px;
+      font-size: 160px;
+      color: var(--border);
+      font-family: Georgia, serif;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .quote-text {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.6;
+      letter-spacing: -.01em;
+      color: var(--text-1);
+      position: relative;
+      margin-bottom: 24px;
+    }
+
+    .quote-text em {
+      font-style: normal;
+      color: var(--blue);
+    }
+
+    .quote-author {
+      font-size: 12px;
+      color: var(--text-3);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 32px 56px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    footer p { font-size: 13px; color: var(--text-3); }
+
+    .footer-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    .status-dot {
+      width: 7px; height: 7px;
+      background: #4ADE80;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      header { padding: 0 20px; }
+      nav { display: none; }
+      .hero { grid-template-columns: 1fr; padding: 40px 20px; gap: 40px; min-height: auto; }
+      .stats-strip { grid-template-columns: 1fr 1fr; }
+      .stat-cell { border-right: none; border-bottom: 1px solid var(--border); }
+      .modules-section, .flow-section, .tech-section, .objective-section { padding: 60px 20px; }
+      .modules-grid { grid-template-columns: 1fr; }
+      .flow-track { grid-template-columns: 1fr; }
+      .flow-track::before { display: none; }
+      .flow-step { flex-direction: row; text-align: left; gap: 16px; margin-bottom: 20px; }
+      .flow-num { flex-shrink: 0; margin-bottom: 0; }
+      .tech-grid { grid-template-columns: 1fr; }
+      .objectives-grid { grid-template-columns: 1fr; }
+      footer { flex-direction: column; gap: 12px; padding: 24px 20px; text-align: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pulse, .status-dot { animation: none; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🤖</div>
+    ML Académico Pro
+  </div>
+  <nav>
+    <a href="#modulos">Módulos</a>
+    <a href="#flujo">Flujo</a>
+    <a href="#tecnologias">Tecnologías</a>
+    <a href="#objetivos">Objetivos</a>
+  </nav>
+  <div style="display:flex;gap:10px;">
+    <button class="btn-ghost">Documentación</button>
+    <button class="btn-primary" onclick="goLogin()">Acceder al Sistema →</button>
+  </div>
+</header>
+
+
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <div class="hero-eyebrow">
+      <div class="pulse"></div>
+      Sistema Activo — Versión 2.0
+    </div>
+
+    <h1>
+      Gestión académica<br>
+      impulsada por <em>Inteligencia Artificial</em>
+    </h1>
+
+    <p class="hero-desc">
+      Plataforma que combina Machine Learning y Visión por Computadora para
+      automatizar la asistencia estudiantil, predecir riesgo académico y centralizar
+      la gestión educativa institucional en tiempo real.
+    </p>
+
+    <div class="hero-actions">
+      <button class="btn-hero" onclick="goLogin()">Ingresar al sistema →</button>
+      <button class="btn-ghost">Ver documentación</button>
+    </div>
+
+    <div class="hero-meta">
+      <div class="hero-stat">
+        <span>94%</span>
+        <p>Precisión del modelo</p>
+      </div>
+      <div class="hero-stat">
+        <span>&lt; 2s</span>
+        <p>Registro facial</p>
+      </div>
+      <div class="hero-stat">
+        <span>3 roles</span>
+        <p>Admin · Docente · Alumno</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="dashboard-mock">
+      <div class="mock-bar">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+        <span class="mock-bar-title">Dashboard — Panel Académico</span>
+      </div>
+      <div class="mock-body">
+        <div class="mock-grid">
+          <div class="mock-kpi">
+            <label>Estudiantes</label>
+            <div class="val blue">248</div>
+            <div class="trend green">↑ 12 este mes</div>
+          </div>
+          <div class="mock-kpi">
+            <label>Riesgo Alto</label>
+            <div class="val red">17</div>
+            <div class="trend red">↑ Requieren atención</div>
+          </div>
+          <div class="mock-kpi">
+            <label>Asistencia hoy</label>
+            <div class="val green">91%</div>
+            <div class="trend green">↑ vs ayer</div>
+          </div>
+          <div class="mock-kpi">
+            <label>Predicciones IA</label>
+            <div class="val violet">1,340</div>
+            <div class="trend blue">Activas</div>
+          </div>
+        </div>
+        <div class="mock-chart">
+          <div class="mock-chart-label">Distribución de Riesgo Académico</div>
+          <div class="bars">
+            <div class="bar" style="height:35%; background:rgba(74,222,128,.7)"></div>
+            <div class="bar" style="height:60%; background:rgba(74,222,128,.7)"></div>
+            <div class="bar" style="height:80%; background:rgba(74,222,128,.7)"></div>
+            <div class="bar" style="height:55%; background:rgba(251,191,36,.7)"></div>
+            <div class="bar" style="height:70%; background:rgba(251,191,36,.7)"></div>
+            <div class="bar" style="height:40%; background:rgba(248,113,113,.7)"></div>
+            <div class="bar" style="height:28%; background:rgba(248,113,113,.7)"></div>
+            <div class="bar" style="height:50%; background:rgba(74,222,128,.7)"></div>
+          </div>
+        </div>
+        <div class="mock-list">
+          <div class="mock-row">
+            <div>
+              <div class="name">García Mendoza, Luis A.</div>
+              <div class="course">Matemáticas IV · 3er Año</div>
+            </div>
+            <span class="badge badge-alto">RIESGO ALTO</span>
+          </div>
+          <div class="mock-row">
+            <div>
+              <div class="name">Quispe Torres, María E.</div>
+              <div class="course">Física II · 2do Año</div>
+            </div>
+            <span class="badge badge-medio">RIESGO MEDIO</span>
+          </div>
+          <div class="mock-row">
+            <div>
+              <div class="name">Huanca Flores, Carlos</div>
+              <div class="course">Programación · 1er Año</div>
+            </div>
+            <span class="badge badge-bajo">RIESGO BAJO</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stat-cell">
+    <div class="num">3+</div>
+    <div class="lbl">Módulos con IA integrada</div>
+  </div>
+  <div class="stat-cell">
+    <div class="num">OpenCV</div>
+    <div class="lbl">Reconocimiento facial en tiempo real</div>
+  </div>
+  <div class="stat-cell">
+    <div class="num">Flask</div>
+    <div class="lbl">API REST con autenticación JWT</div>
+  </div>
+  <div class="stat-cell">
+    <div class="num">SQLite</div>
+    <div class="lbl">Base de datos embebida persistente</div>
+  </div>
+</div>
+
+
+<!-- MODULES -->
+<section class="modules-section" id="modulos">
+  <div class="modules-header">
+    <div class="section-eyebrow">Funcionalidades del Sistema</div>
+    <h2 class="section-title">Cinco módulos principales<br>en una sola plataforma</h2>
+    <p class="section-sub">
+      Cada módulo fue diseñado para abordar un proceso académico específico,
+      integrando IA donde agrega valor real.
+    </p>
+  </div>
+
+  <div class="modules-grid">
+
+    <div class="module-card">
+      <div class="mod-icon mod-icon-blue">🔐</div>
+      <div class="mod-tag">Seguridad</div>
+      <h3>Autenticación por roles</h3>
+      <p>Control de acceso diferenciado para administradores, docentes y estudiantes con sesiones JWT.</p>
+      <ul class="mod-features">
+        <li>Login con validación de credenciales</li>
+        <li>Roles: Admin, Docente, Alumno</li>
+        <li>Redirección automática por perfil</li>
+      </ul>
+    </div>
+
+    <div class="module-card">
+      <div class="mod-icon mod-icon-violet">📊</div>
+      <div class="mod-tag">Analítica</div>
+      <h3>Dashboard académico</h3>
+      <p>Panel centralizado con indicadores clave de rendimiento, asistencia y alertas del sistema.</p>
+      <ul class="mod-features">
+        <li>KPIs en tiempo real</li>
+        <li>Gestión de estudiantes y docentes</li>
+        <li>Reportes visuales interactivos</li>
+      </ul>
+    </div>
+
+    <div class="module-card">
+      <div class="mod-icon mod-icon-teal">🤖</div>
+      <div class="mod-tag">Machine Learning</div>
+      <h3>Predicción de riesgo académico</h3>
+      <p>Modelo de clasificación entrenado con scikit-learn que detecta estudiantes en riesgo de desaprobación.</p>
+      <ul class="mod-features">
+        <li>Nivel de riesgo: Bajo / Medio / Alto</li>
+        <li>Análisis por historial de notas</li>
+        <li>Alertas tempranas al docente</li>
+      </ul>
+    </div>
+
+    <div class="module-card">
+      <div class="mod-icon mod-icon-orange">📷</div>
+      <div class="mod-tag">Computer Vision</div>
+      <h3>Asistencia con cámara</h3>
+      <p>Captura en tiempo real con OpenCV integrado al backend Flask para registro automático de presencia.</p>
+      <ul class="mod-features">
+        <li>Detección facial con OpenCV</li>
+        <li>Registro automático en SQLite</li>
+        <li>Stream de video vía Flask</li>
+      </ul>
+    </div>
+
+    <div class="module-card">
+      <div class="mod-icon mod-icon-pink">🗄️</div>
+      <div class="mod-tag">Persistencia</div>
+      <h3>Base de datos integrada</h3>
+      <p>SQLite embebido que almacena usuarios, historial académico, asistencia diaria y predicciones del modelo.</p>
+      <ul class="mod-features">
+        <li>Tablas: usuarios, asistencia, predicciones</li>
+        <li>Historial académico completo</li>
+        <li>Sin dependencia de servidor externo</li>
+      </ul>
+    </div>
+
+    <div class="module-card">
+      <div class="mod-icon mod-icon-green">📋</div>
+      <div class="mod-tag">Reportes</div>
+      <h3>Exportación de reportes</h3>
+      <p>Generación de reportes académicos por curso, periodo o estudiante para seguimiento institucional.</p>
+      <ul class="mod-features">
+        <li>Filtros por curso y fecha</li>
+        <li>Resumen de asistencia mensual</li>
+        <li>Exportación de predicciones IA</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- FLOW -->
+<section class="flow-section" id="flujo">
+  <div class="flow-header">
+    <div class="section-eyebrow">Arquitectura del Proceso</div>
+    <h2 class="section-title">Flujo de operación<br>del sistema</h2>
+    <p class="section-sub">
+      Desde el inicio de sesión hasta el registro en base de datos, cada paso
+      está controlado por la API Flask central.
+    </p>
+  </div>
+
+  <div class="flow-track">
+    <div class="flow-step">
+      <div class="flow-num">1</div>
+      <div>
+        <h4>Inicio de sesión</h4>
+        <p>Usuario ingresa credenciales en la interfaz web</p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">2</div>
+      <div>
+        <h4>Validación Flask</h4>
+        <p>API REST verifica usuario y genera token JWT</p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">3</div>
+      <div>
+        <h4>Panel de control</h4>
+        <p>Acceso al dashboard según rol asignado</p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">4</div>
+      <div>
+        <h4>Módulos IA / Cámara</h4>
+        <p>Predicción ML o captura facial con OpenCV</p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">5</div>
+      <div>
+        <h4>Registro en SQLite</h4>
+        <p>Datos persistidos y disponibles en reportes</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- TECH -->
+<section class="tech-section" id="tecnologias">
+  <div class="tech-header">
+    <div class="section-eyebrow">Stack Tecnológico</div>
+    <h2 class="section-title">Tecnologías utilizadas</h2>
+    <p class="section-sub">
+      Combinación de herramientas modernas de Python, visión computacional
+      y desarrollo web para un sistema integrado y eficiente.
+    </p>
+  </div>
+
+  <div class="tech-grid">
+    <div class="tech-cell">
+      <div class="tech-cell-icon">🐍</div>
+      <div class="tech-cell-label">Backend</div>
+      <h4>Flask (Python)</h4>
+      <p>API REST ligera que gestiona autenticación, predicciones y streaming de video desde la cámara.</p>
+      <div class="tech-pills">
+        <span class="pill">Flask</span>
+        <span class="pill">JWT</span>
+        <span class="pill">REST API</span>
+      </div>
+    </div>
+    <div class="tech-cell">
+      <div class="tech-cell-icon">🧠</div>
+      <div class="tech-cell-label">Inteligencia Artificial</div>
+      <h4>scikit-learn</h4>
+      <p>Modelo de clasificación entrenado con datos académicos históricos para detección temprana de riesgo.</p>
+      <div class="tech-pills">
+        <span class="pill">scikit-learn</span>
+        <span class="pill">pandas</span>
+        <span class="pill">numpy</span>
+      </div>
+    </div>
+    <div class="tech-cell">
+      <div class="tech-cell-icon">👁️</div>
+      <div class="tech-cell-label">Visión Computacional</div>
+      <h4>OpenCV</h4>
+      <p>Procesamiento de imagen en tiempo real para reconocimiento facial y registro automático de asistencia.</p>
+      <div class="tech-pills">
+        <span class="pill">OpenCV</span>
+        <span class="pill">face_recognition</span>
+      </div>
+    </div>
+    <div class="tech-cell">
+      <div class="tech-cell-icon">🗃️</div>
+      <div class="tech-cell-label">Base de Datos</div>
+      <h4>SQLite</h4>
+      <p>Almacenamiento embebido sin servidor externo. Ideal para despliegue local en instituciones educativas.</p>
+      <div class="tech-pills">
+        <span class="pill">SQLite</span>
+        <span class="pill">SQLAlchemy</span>
+      </div>
+    </div>
+    <div class="tech-cell">
+      <div class="tech-cell-icon">🌐</div>
+      <div class="tech-cell-label">Frontend</div>
+      <h4>HTML / CSS / JS</h4>
+      <p>Interfaz web responsiva sin frameworks pesados, consumiendo la API Flask directamente con Fetch.</p>
+      <div class="tech-pills">
+        <span class="pill">HTML5</span>
+        <span class="pill">CSS3</span>
+        <span class="pill">JavaScript</span>
+        <span class="pill">Fetch API</span>
+      </div>
+    </div>
+    <div class="tech-cell">
+      <div class="tech-cell-icon">⚙️</div>
+      <div class="tech-cell-label">Entorno</div>
+      <h4>Python 3.x + Local</h4>
+      <p>Sistema diseñado para correr localmente, sin dependencia de servicios en la nube ni conexión externa.</p>
+      <div class="tech-pills">
+        <span class="pill">Python 3.x</span>
+        <span class="pill">pip</span>
+        <span class="pill">venv</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- OBJECTIVES -->
+<section class="objective-section" id="objetivos">
+  <div class="section-eyebrow">Propósito del Proyecto</div>
+  <h2 class="section-title">Objetivos del sistema</h2>
+
+  <div class="objectives-grid">
+    <div class="objective-list">
+      <div class="obj-item">
+        <div class="obj-icon">🎯</div>
+        <div>
+          <h4>Automatizar el control de asistencia</h4>
+          <p>Eliminar el registro manual mediante reconocimiento facial, reduciendo errores y tiempo operativo.</p>
+        </div>
+      </div>
+      <div class="obj-item">
+        <div class="obj-icon">⚡</div>
+        <div>
+          <h4>Detección temprana de riesgo académico</h4>
+          <p>Identificar estudiantes en peligro de desaprobar antes de que la situación sea irreversible.</p>
+        </div>
+      </div>
+      <div class="obj-item">
+        <div class="obj-icon">📈</div>
+        <div>
+          <h4>Centralizar la gestión institucional</h4>
+          <p>Unificar en una sola plataforma los datos de estudiantes, docentes, cursos y reportes.</p>
+        </div>
+      </div>
+      <div class="obj-item">
+        <div class="obj-icon">🔬</div>
+        <div>
+          <h4>Aplicar IA en educación</h4>
+          <p>Demostrar el valor real del Machine Learning en contextos académicos peruanos con datos reales.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="quote-panel">
+      <p class="quote-text">
+        La inteligencia artificial no reemplaza al docente —
+        le da la información que necesita para <em>actuar antes</em>
+        de que un estudiante pierda el año.
+      </p>
+      <div class="quote-author">— Fundamento del proyecto ML Académico Pro</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 Sistema ML Académico Pro — Proyecto Educativo de Investigación</p>
+  <div class="footer-badge">
+    <div class="status-dot"></div>
+    Sistema operativo · Flask API activa
+  </div>
+</footer>
+
+
+<script>
+  function goLogin() {
+    window.location.href = "login.html";
+  }
+
+  // Subtle scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.module-card, .flow-step, .tech-cell, .obj-item, .stat-cell').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(el);
+  });
+</script>
+
+</body>
+</html>

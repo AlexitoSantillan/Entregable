@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Profesor</title>
+<link rel="stylesheet" href="/src/styles/main.css">
+</head>
+
+<body>
+
+<header>
+  <h1>Panel Profesor</h1>
+  <span id="teacherName"></span>
+  <button id="logoutBtn">Cerrar Sesión</button>
+</header>
+
+<div class="shell">
+
+<nav>
+  <button class="nav-link active" data-view="dashboardView">
+  📊 Dashboard
+  </button>
+
+  <button class="nav-link" data-view="studentsView">
+  🎓 Estudiantes
+  </button>
+
+  <button class="nav-link" data-view="attendanceView">
+  📷 Asistencia Facial
+  </button>
+
+  <button class="nav-link" data-view="predictionView">
+  🤖 Predicción IA
+  </button>
+</nav>
+
+<main>
+
+<div class="view active" id="dashboardView">
+  <h2>Dashboard Profesor</h2>
+
+  <div class="dashboard-grid">
+
+    <div class="metric">
+      <span>Estudiantes</span>
+      <strong id="totalStudents">0</strong>
+    </div>
+
+    <div class="metric">
+      <span>Asistencias Hoy</span>
+      <strong id="attendanceToday">0</strong>
+    </div>
+
+    <div class="metric">
+      <span>Riesgo Alto</span>
+      <strong id="riskHigh">0</strong>
+    </div>
+
+  </div>
+</div>
+
+<div class="view" id="studentsView">
+  <h2>Lista de Estudiantes</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Código</th>
+        <th>Nombres</th>
+        <th>Carrera</th>
+        <th>Ciclo</th>
+      </tr>
+    </thead>
+
+    <tbody id="studentsBody"></tbody>
+  </table>
+</div>
+
+<div class="view" id="attendanceView">
+
+  <h2>Asistencia</h2>
+
+  <button id="startCameraBtn">
+    Iniciar Cámara
+  </button>
+
+  <div id="cameraStatus">
+    Cámara detenida
+  </div>
+
+</div>
+
+<div class="view" id="predictionView">
+
+  <h2>Predicción Académica</h2>
+
+  <form id="predictionForm">
+
+    <input id="promedio" placeholder="Promedio">
+
+    <input id="asistencia" placeholder="Asistencia">
+
+    <input id="tareas" placeholder="Tareas Pendientes">
+
+    <input id="participacion" placeholder="Participación">
+
+    <button type="submit">
+      Calcular
+    </button>
+
+  </form>
+
+  <h3 id="predictionResult">
+    Sin resultado
+  </h3>
+
+</div>
+
+</main>
+
+</div>
+
+<script type="module" src="/src/teacher/main.js"></script>
+
+</body>
+</html>
