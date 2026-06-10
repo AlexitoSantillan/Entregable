@@ -1,6 +1,9 @@
 import {
-  showView
+  showView,
+  loadAdminDashboard
 } from "./dashboard.js";
+
+import { downloadReport } from "./api.js";
 
 import {
   loadUsers,
@@ -31,6 +34,7 @@ document.getElementById("adminName").textContent =
 document.getElementById("logoutBtn")
 .addEventListener("click", () => {
   localStorage.removeItem("user");
+  localStorage.removeItem("token");
   window.location.href = "/";
 });
 
@@ -48,6 +52,13 @@ document.querySelectorAll("[data-view-target]")
   );
 });
 
+document.querySelectorAll("[data-report]")
+.forEach(button => {
+  button.addEventListener("click", () =>
+    downloadReport(button.dataset.report)
+  );
+});
+
 document
 .getElementById("userForm")
 .addEventListener("submit", createUser);
@@ -62,3 +73,4 @@ document
 
 loadUsers();
 loadStudents();
+loadAdminDashboard();

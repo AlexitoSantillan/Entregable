@@ -1,4 +1,10 @@
-import { showView } from "./dashboard.js";
+import {
+  showView,
+  loadDashboard,
+  loadStatistics
+} from "./dashboard.js";
+
+import { downloadReport } from "./api.js";
 
 import { loadStudents } from "./students.js";
 
@@ -27,6 +33,7 @@ document
 .addEventListener("click", () => {
 
   localStorage.removeItem("user");
+  localStorage.removeItem("token");
 
   window.location.href = "/";
 
@@ -44,6 +51,13 @@ document
 
 });
 
+document.querySelectorAll("[data-report]")
+.forEach(button => {
+  button.addEventListener("click", () =>
+    downloadReport(button.dataset.report)
+  );
+});
+
 document
 .getElementById("startCameraBtn")
 .addEventListener("click", startCamera);
@@ -53,3 +67,5 @@ document
 .addEventListener("submit", predict);
 
 loadStudents();
+loadDashboard();
+loadStatistics();

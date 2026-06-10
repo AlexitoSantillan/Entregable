@@ -30,7 +30,17 @@ export async function predict(event) {
   if (!data.success) return;
 
   document
-  .getElementById("predictionResult")
-  .innerText =
-    `${data.prediction.risk} - ${data.prediction.score}%`;
+    .getElementById("riskLevel")
+    .innerText =
+      data.prediction.risk;
+
+  document
+    .getElementById("predictionResult")
+    .innerText =
+      `${data.prediction.score}%`;
+
+  document
+    .getElementById("riskRecommendation")
+    .innerText =
+      data.prediction.recommendation;
 }

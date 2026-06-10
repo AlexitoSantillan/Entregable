@@ -32,6 +32,7 @@ document.addEventListener("click", async (e) => {
 
       if (data.success) {
         localStorage.setItem("user", JSON.stringify(data.user));
+        localStorage.setItem("token", data.token);
 
         document.querySelector("#msg").innerText = "✔ Login correcto";
 

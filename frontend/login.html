@@ -2,102 +2,507 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Login Sistema ML</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar Sesión — ML Académico Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
   <style>
+    :root {
+      --bg-deep:    #060D1F;
+      --bg-surface: #0D1728;
+      --bg-card:    #111C2E;
+      --border:     #1E2F48;
+      --blue:       #0EA5E9;
+      --violet:     #8B5CF6;
+      --teal:       #14B8A6;
+      --green:      #4ADE80;
+      --red:        #F87171;
+      --text-1:     #F0F6FF;
+      --text-2:     #94A3B8;
+      --text-3:     #4A6080;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
     body {
-      font-family: Arial;
-      background: #0f172a;
-      color: white;
+      background: var(--bg-deep);
+      color: var(--text-1);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
       display: flex;
-      justify-content: center;
       align-items: center;
-      height: 100vh;
+      justify-content: center;
     }
 
-    .box {
-      background: #1f2937;
-      padding: 40px;
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(14,165,233,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(14,165,233,.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(139,92,246,.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .login-wrapper {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 420px;
+      padding: 20px;
+    }
+
+    .logo-area {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .logo-icon {
+      width: 56px; height: 56px;
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      border-radius: 14px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 26px;
+      margin-bottom: 14px;
+      box-shadow: 0 0 32px rgba(14,165,233,.3);
+    }
+
+    .logo-area h1 {
+      font-size: 22px; font-weight: 800;
+      letter-spacing: -.03em;
+      margin-bottom: 6px;
+    }
+
+    .logo-area p { font-size: 13px; color: var(--text-3); }
+
+    .login-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.5);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
       border-radius: 10px;
-      width: 300px;
+      padding: 4px;
+      margin-bottom: 28px;
     }
 
-    input {
-      width: 100%;
-      padding: 10px;
-      margin: 10px 0;
-    }
-
-    button {
-      width: 100%;
-      padding: 10px;
-      background: #38bdf8;
+    .tab {
+      padding: 9px;
+      border-radius: 7px;
       border: none;
+      background: transparent;
+      color: var(--text-3);
+      font: inherit; font-size: 13px; font-weight: 600;
       cursor: pointer;
-      font-weight: bold;
+      transition: background .2s, color .2s;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
     }
 
-    #msg {
-      margin-top: 10px;
-      color: red;
+    .tab.active {
+      background: var(--bg-card);
+      color: var(--text-1);
+      box-shadow: 0 1px 4px rgba(0,0,0,.3);
     }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .field { margin-bottom: 16px; }
+
+    .field label {
+      display: block;
+      font-size: 12px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .06em;
+      color: var(--text-3);
+      margin-bottom: 7px;
+    }
+
+    .field input {
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-1);
+      font: inherit; font-size: 14px;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .field input::placeholder { color: var(--text-3); }
+
+    .field input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(14,165,233,.1);
+    }
+
+    .btn-submit {
+      width: 100%;
+      min-height: 44px;
+      border: none; border-radius: 10px;
+      background: linear-gradient(135deg, var(--blue), #0369A1);
+      color: #fff;
+      font: inherit; font-size: 14px; font-weight: 700;
+      cursor: pointer;
+      letter-spacing: .02em;
+      box-shadow: 0 0 20px rgba(14,165,233,.25);
+      transition: box-shadow .2s, transform .15s;
+      margin-top: 4px;
+    }
+
+    .btn-submit:hover {
+      box-shadow: 0 0 32px rgba(14,165,233,.45);
+      transform: translateY(-1px);
+    }
+
+    /* PANEL FACIAL */
+    .face-panel { text-align: center; }
+
+    .face-icon {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--bg-surface);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 36px;
+      margin-bottom: 16px;
+    }
+
+    .face-scanning .face-icon {
+      border-color: var(--blue);
+      animation: sonar 1.5s infinite;
+    }
+
+    /* Preview de cámara */
+    #cameraPreview {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    @keyframes sonar {
+      0%   { box-shadow: 0 0 0 0   rgba(14,165,233,.4); }
+      100% { box-shadow: 0 0 0 20px rgba(14,165,233,.0); }
+    }
+
+    .face-panel h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+
+    .face-panel p {
+      font-size: 13px; color: var(--text-2);
+      margin-bottom: 24px; line-height: 1.6;
+    }
+
+    .btn-face {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid rgba(139,92,246,.4);
+      border-radius: 10px;
+      background: rgba(139,92,246,.1);
+      color: var(--violet);
+      font: inherit; font-size: 14px; font-weight: 700;
+      cursor: pointer;
+      transition: background .2s, border-color .2s, transform .15s;
+      margin-bottom: 12px;
+    }
+
+    .btn-face:hover {
+      background: rgba(139,92,246,.18);
+      border-color: var(--violet);
+      transform: translateY(-1px);
+    }
+
+    .btn-face:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .face-note {
+      font-size: 11px; color: var(--text-3);
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+
+    .msg {
+      min-height: 20px;
+      font-size: 12px; font-weight: 600;
+      text-align: center;
+      margin-bottom: 14px;
+      border-radius: 6px;
+      padding: 0;
+      transition: all .2s;
+    }
+
+    .msg.error {
+      color: var(--red);
+      background: rgba(248,113,113,.08);
+      border: 1px solid rgba(248,113,113,.2);
+      padding: 8px 12px;
+    }
+
+    .msg.success {
+      color: var(--green);
+      background: rgba(74,222,128,.08);
+      border: 1px solid rgba(74,222,128,.2);
+      padding: 8px 12px;
+    }
+
+    .login-footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 12px; color: var(--text-3);
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 6px; height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      margin-right: 5px;
+      animation: blink 2s infinite;
+    }
+
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
   </style>
 </head>
 
 <body>
 
-  <div class="box">
-    <h2>🔐 Login</h2>
+<div class="login-wrapper">
 
-    <input id="email" placeholder="Correo">
-    <input id="password" type="password" placeholder="Contraseña">
-
-    <button id="loginBtn">Ingresar</button>
-
-    <p id="msg"></p>
+  <div class="logo-area">
+    <div class="logo-icon">🤖</div>
+    <h1>ML Académico Pro</h1>
+    <p>Sistema Inteligente de Gestión Académica</p>
   </div>
 
-  <script>
-    document.getElementById("loginBtn").addEventListener("click", async () => {
+  <div class="login-card">
 
-      const email = document.getElementById("email").value;
-      const password = document.getElementById("password").value;
+    <div class="tabs">
+      <button class="tab active" id="tabPassword" onclick="switchTab('password')">
+        🔑 Contraseña
+      </button>
+      <button class="tab" id="tabFace" onclick="switchTab('face')">
+        👤 Reconocimiento
+      </button>
+    </div>
 
-      try {
-        const res = await fetch("http://127.0.0.1:5000/api/login", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ email, password })
-        });
+    <div class="msg" id="loginMsg"></div>
 
-        const data = await res.json();
+    <!-- PANEL CONTRASEÑA -->
+    <div class="panel active" id="panelPassword">
+      <div class="field">
+        <label>Correo electrónico</label>
+        <input type="email" id="loginEmail" placeholder="admin@gmail.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label>Contraseña</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button class="btn-submit" onclick="loginPassword()">
+        Ingresar al sistema →
+      </button>
+    </div>
 
-        if (data.success) {
-          localStorage.setItem("user", JSON.stringify(data.user));
+    <!-- PANEL FACIAL -->
+    <div class="panel" id="panelFace">
+      <div class="face-panel" id="facePanelContent">
+        <div class="face-icon" id="faceIcon">👤</div>
 
-          document.getElementById("msg").style.color = "green";
-          document.getElementById("msg").innerText = "✔ Login correcto";
+        <!-- Preview de cámara (se muestra al escanear) -->
+        <video id="cameraPreview" autoplay muted playsinline></video>
 
-          setTimeout(() => {
-            if (data.user.role === "admin") {
-              window.location.href = "admin.html";
-            } else {
-              window.location.href = "teacher.html";
-            }
-          }, 800);
+        <h3>Login con reconocimiento facial</h3>
+        <p>
+          Solo disponible para <strong>administradores</strong> y <strong>profesores</strong>
+          con cara registrada previamente en el sistema.
+        </p>
+        <button class="btn-face" id="btnFace" onclick="loginFace()">
+          📷 Iniciar reconocimiento facial
+        </button>
+        <div class="face-note">
+          <span>🔒</span> Tu rostro se procesa localmente — no se envía a ningún servidor externo
+        </div>
+      </div>
+    </div>
 
-        } else {
-          document.getElementById("msg").innerText = "❌ Credenciales incorrectas";
-        }
+  </div>
 
-      } catch (error) {
-        document.getElementById("msg").innerText = "❌ Error de servidor";
+  <div class="login-footer">
+    <span class="status-dot"></span>
+    Sistema operativo · Flask API · localhost:5000
+  </div>
+
+</div>
+
+<script>
+  const API = "http://localhost:5000";
+
+  // ── TABS ──────────────────────────────────────────────
+  function switchTab(tab) {
+    document.getElementById("tabPassword").classList.toggle("active", tab === "password");
+    document.getElementById("tabFace").classList.toggle("active",     tab === "face");
+    document.getElementById("panelPassword").classList.toggle("active", tab === "password");
+    document.getElementById("panelFace").classList.toggle("active",     tab === "face");
+    clearMsg();
+  }
+
+  // ── MENSAJE ───────────────────────────────────────────
+  function showMsg(text, type = "error") {
+    const el = document.getElementById("loginMsg");
+    el.textContent = text;
+    el.className   = `msg ${type}`;
+  }
+
+  function clearMsg() {
+    const el = document.getElementById("loginMsg");
+    el.textContent = "";
+    el.className   = "msg";
+  }
+
+  // ── LOGIN CON CONTRASEÑA ──────────────────────────────
+  async function loginPassword() {
+    const email    = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value.trim();
+
+    if (!email || !password) {
+      showMsg("Completa todos los campos");
+      return;
+    }
+
+    try {
+      const res  = await fetch(`${API}/api/login`, {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify({ email, password })
+      });
+
+      const data = await res.json();
+
+      if (!data.success) {
+        showMsg(data.message || "Credenciales incorrectas");
+        return;
       }
 
-    });
-  </script>
+      showMsg(`✅ Bienvenido, ${data.user.name}`, "success");
+      localStorage.removeItem("user");
+      localStorage.removeItem("token");
+      localStorage.setItem("user", JSON.stringify(data.user));
+      localStorage.setItem("token", data.token);
+
+      setTimeout(() => {
+        window.location.href = data.redirect;
+      }, 800);
+
+    } catch (e) {
+      showMsg("❌ Error de conexión con el servidor. ¿Flask está corriendo?");
+    }
+  }
+
+  // ── LOGIN FACIAL ──────────────────────────────────────
+  async function loginFace() {
+    const panel   = document.getElementById("facePanelContent");
+    const btn     = document.getElementById("btnFace");
+    const preview = document.getElementById("cameraPreview");
+    const icon    = document.getElementById("faceIcon");
+
+    btn.disabled  = true;
+    btn.textContent = "⏳ Abriendo cámara...";
+    panel.classList.add("face-scanning");
+    showMsg("📷 Posicioná tu rostro frente a la cámara...", "success");
+
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: true });
+    } catch (e) {
+      panel.classList.remove("face-scanning");
+      btn.disabled = false;
+      btn.textContent = "📷 Iniciar reconocimiento facial";
+      showMsg("❌ No se pudo acceder a la cámara");
+      return;
+    }
+
+    // Mostrar preview
+    preview.srcObject = stream;
+    preview.style.display = "block";
+    icon.style.display    = "none";
+
+    // Esperar 2s para que la cámara enfoque
+    await new Promise(r => setTimeout(r, 2000));
+
+    // Capturar frame
+    const canvas  = document.createElement("canvas");
+    canvas.width  = preview.videoWidth;
+    canvas.height = preview.videoHeight;
+    canvas.getContext("2d").drawImage(preview, 0, 0);
+
+    // Detener cámara y ocultar preview
+    stream.getTracks().forEach(t => t.stop());
+    preview.style.display = "none";
+    icon.style.display    = "inline-flex";
+
+    const image = canvas.toDataURL("image/jpeg").split(",")[1];
+
+    btn.textContent = "⏳ Verificando rostro...";
+
+    try {
+      const res  = await fetch(`${API}/api/login/face`, {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify({ image })
+      });
+
+      const data = await res.json();
+      panel.classList.remove("face-scanning");
+
+      if (!data.success) {
+        showMsg(data.message || "Rostro no reconocido");
+        btn.disabled    = false;
+        btn.textContent = "📷 Intentar de nuevo";
+        return;
+      }
+
+      showMsg(`✅ ${data.message}`, "success");
+      localStorage.removeItem("user");
+      localStorage.removeItem("token");
+      localStorage.setItem("user", JSON.stringify(data.user));
+      localStorage.setItem("token", data.token);
+
+      setTimeout(() => {
+        window.location.href = data.redirect;
+      }, 800);
+
+    } catch (e) {
+      panel.classList.remove("face-scanning");
+      btn.disabled    = false;
+      btn.textContent = "📷 Iniciar reconocimiento facial";
+      showMsg("❌ Error de conexión con el servidor");
+    }
+  }
+
+  // Enter para login con contraseña
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") loginPassword();
+  });
+</script>
 
 </body>
 </html>

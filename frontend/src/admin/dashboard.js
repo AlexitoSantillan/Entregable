@@ -2,6 +2,7 @@ import { request } from "./api.js";
 
 export let cachedUsers = [];
 export let cachedStudents = [];
+const charts = {};
 
 export function showView(viewId) {
   document.querySelectorAll(".nav-link").forEach((item) => {
@@ -83,4 +84,70 @@ export function updateDashboard() {
         <td>${item.detail}</td>
       </tr>
     `).join("");
+}
+
+function renderChart(id, config) {
+  const canvas = document.getElementById(id);
+
+  if (!canvas || !window.Chart) return;
+  if (charts[id]) charts[id].destroy();
+
+  charts[id] = new Chart(canvas, config);
+}
+
+export async function loadAdminDashboard() {
+  const [metrics, statistics] = await Promise.all([
+    request("/api/admin/dashboard"),
+    request("/api/statistics/dashboard")
+  ]);
+
+  if (metrics.success) {
+    document.getElementById("totalStudents").textContent =
+      metrics.total_students;
+    document.getElementById("totalTeachers").textContent =
+      metrics.total_teachers;
+    document.getElementById("attendanceToday").textContent =
+      metrics.attendance_today;
+    document.getElementById("highRiskStudents").textContent =
+      metrics.high_risk_students;
+  }
+
+  if (!statistics.success) return;
+
+  renderChart("riskDistributionChart", {
+    type: "doughnut",
+    data: {
+      labels: statistics.risk_distribution.map(item => item.risk),
+      datasets: [{
+        data: statistics.risk_distribution.map(item => item.total),
+        backgroundColor: ["#4ADE80", "#FBBF24", "#F87171", "#0EA5E9"]
+      }]
+    }
+  });
+
+  renderChart("monthlyAttendanceChart", {
+    type: "bar",
+    data: {
+      labels: statistics.monthly_attendance.map(item => item.month),
+      datasets: [{
+        label: "Asistencias",
+        data: statistics.monthly_attendance.map(item => item.total),
+        backgroundColor: "#0EA5E9"
+      }]
+    },
+    options: { scales: { y: { beginAtZero: true } } }
+  });
+
+  renderChart("careerAverageChart", {
+    type: "bar",
+    data: {
+      labels: statistics.average_by_career.map(item => item.career),
+      datasets: [{
+        label: "Promedio",
+        data: statistics.average_by_career.map(item => item.average),
+        backgroundColor: "#14B8A6"
+      }]
+    },
+    options: { scales: { y: { beginAtZero: true, max: 20 } } }
+  });
 }

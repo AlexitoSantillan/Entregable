@@ -1,5 +1,6 @@
 from flask import Blueprint, request, jsonify
 import sqlite3
+from utils.auth import admin_required, staff_required
 
 student_bp = Blueprint("student", __name__)
 
@@ -16,16 +17,23 @@ def student_to_dict(student):
         "apellidos": student[3],
         "carrera": student[4],
         "ciclo": student[5],
+        "promedio": student[6],
+        "asistencia": student[7],
+        "tareas": student[8],
+        "participacion": student[9],
+        "riesgo": student[10],
     }
 
 
 @student_bp.route("/api/students", methods=["GET"])
+@staff_required
 def get_students():
     conn = get_db()
     cursor = conn.cursor()
 
     cursor.execute("""
-        SELECT id, codigo, nombres, apellidos, carrera, ciclo
+        SELECT id, codigo, nombres, apellidos, carrera, ciclo,
+               promedio, asistencia, tareas, participacion, riesgo
         FROM students
         ORDER BY id DESC
     """)
@@ -40,12 +48,14 @@ def get_students():
 
 
 @student_bp.route("/api/students/<int:student_id>", methods=["GET"])
+@staff_required
 def get_student(student_id):
     conn = get_db()
     cursor = conn.cursor()
 
     cursor.execute("""
-        SELECT id, codigo, nombres, apellidos, carrera, ciclo
+        SELECT id, codigo, nombres, apellidos, carrera, ciclo,
+               promedio, asistencia, tareas, participacion, riesgo
         FROM students
         WHERE id=?
     """, (student_id,))
@@ -66,6 +76,7 @@ def get_student(student_id):
 
 
 @student_bp.route("/api/students", methods=["POST"])
+@admin_required
 def create_student():
     data = request.get_json() or {}
     codigo = data.get("codigo")
@@ -107,6 +118,7 @@ def create_student():
 
 
 @student_bp.route("/api/students/<int:student_id>", methods=["PUT"])
+@admin_required
 def update_student(student_id):
     data = request.get_json() or {}
     codigo = data.get("codigo")
@@ -155,6 +167,7 @@ def update_student(student_id):
 
 
 @student_bp.route("/api/students/<int:student_id>", methods=["DELETE"])
+@admin_required
 def delete_student(student_id):
     conn = get_db()
     cursor = conn.cursor()

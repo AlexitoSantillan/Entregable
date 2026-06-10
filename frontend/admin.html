@@ -260,7 +260,7 @@
     /* ── METRICS ── */
     .dashboard-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 14px;
     }
 
@@ -309,6 +309,32 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 14px;
+    }
+
+    .report-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .chart-box {
+      min-height: 260px;
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .chart-box h3 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: var(--text-2);
     }
 
     /* ── PROGRESS ── */
@@ -535,36 +561,6 @@
       line-height: 1.6;
     }
 
-    .edit {
-      background: rgba(14,165,233,.12);
-      color: #0EA5E9;
-      border: 1px solid rgba(14,165,233,.25);
-      border-radius: 6px;
-      padding: 5px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
-      transition: opacity .2s;
-    }
-
-    .edit:hover { opacity: .8; }
-
-      .btn-cancel {
-        background: rgba(74,222,128,.1);
-        color: #4ADE80;
-        border: 1px solid rgba(74,222,128,.25);
-        border-radius: 8px;
-        padding: 8px 18px;
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
-        font-family: inherit;
-        transition: opacity .2s;
-      }
-
-      .btn-cancel:hover { opacity: .8; }
-
     /* ── RESPONSIVE ── */
     @media (max-width: 900px) {
       .shell { grid-template-columns: 1fr; }
@@ -572,7 +568,7 @@
       .nav-section-label { display: none; }
       .nav-bottom { margin-top: 0; padding-top: 0; border-top: none; }
       .dashboard-grid { grid-template-columns: 1fr 1fr; }
-      .erp-layout, .split-grid, .risk-layout { grid-template-columns: 1fr; }
+      .erp-layout, .split-grid, .risk-layout, .chart-grid { grid-template-columns: 1fr; }
       header { padding: 0 16px; }
       main { padding: 16px; }
     }
@@ -623,6 +619,9 @@
     <button class="nav-link" data-view="riskView">
       <span class="nav-icon">🤖</span> Predicción IA
     </button>
+    <button class="nav-link" data-view="facesView">
+      <span class="nav-icon">📷</span> Registro Facial
+    </button>
 
     <div class="nav-bottom">
       <div class="nav-section-label">Sistema</div>
@@ -669,6 +668,41 @@
             <label>Estudiantes</label>
             <strong id="totalStudents">—</strong>
             <small>Matrícula monitoreada</small>
+          </div>
+          <div class="metric">
+            <label>Asistencia hoy</label>
+            <strong id="attendanceToday">—</strong>
+            <small>Registros del dia</small>
+          </div>
+          <div class="metric">
+            <label>Riesgo alto</label>
+            <strong id="highRiskStudents">—</strong>
+            <small>Prioridad academica</small>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="report-actions">
+          <button class="btn btn-secondary" data-report="/api/reports/students.pdf">Estudiantes PDF</button>
+          <button class="btn btn-secondary" data-report="/api/reports/attendance.pdf">Asistencia PDF</button>
+          <button class="btn btn-secondary" data-report="/api/reports/risk.pdf">Riesgo PDF</button>
+        </div>
+      </section>
+
+      <section>
+        <div class="chart-grid">
+          <div class="chart-box">
+            <h3>Distribucion de riesgo</h3>
+            <canvas id="riskDistributionChart"></canvas>
+          </div>
+          <div class="chart-box">
+            <h3>Asistencia mensual</h3>
+            <canvas id="monthlyAttendanceChart"></canvas>
+          </div>
+          <div class="chart-box">
+            <h3>Promedio por carrera</h3>
+            <canvas id="careerAverageChart"></canvas>
           </div>
         </div>
       </section>
@@ -810,7 +844,7 @@
         <table>
           <thead>
             <tr>
-              <th>ID</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Acciones</th>
+              <th>ID</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Rostro</th><th>Acciones</th>
             </tr>
           </thead>
           <tbody id="usersBody"></tbody>
@@ -892,7 +926,216 @@
       </section>
     </div>
 
+    <!-- ══════════════ REGISTRO FACIAL ══════════════ -->
+    <div class="view" id="facesView">
+      <section>
+        <div class="section-head">
+          <div>
+            <h2>Registro de caras</h2>
+            <p>Captura el rostro de cada estudiante para habilitar la asistencia facial automática.</p>
+          </div>
+          <span class="pill pill-blue">DeepFace · FaceNet</span>
+        </div>
+
+        <!-- Instrucciones -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;">
+          <div style="background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;padding:14px;">
+            <div style="font-size:20px;margin-bottom:6px;">1️⃣</div>
+            <div style="font-size:12px;font-weight:700;margin-bottom:4px;">Selecciona un estudiante</div>
+            <div style="font-size:11px;color:var(--text-3);">Busca al estudiante en la tabla de abajo</div>
+          </div>
+          <div style="background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;padding:14px;">
+            <div style="font-size:20px;margin-bottom:6px;">2️⃣</div>
+            <div style="font-size:12px;font-weight:700;margin-bottom:4px;">Presiona "Registrar cara"</div>
+            <div style="font-size:11px;color:var(--text-3);">La cámara captura 5 fotos automáticamente</div>
+          </div>
+          <div style="background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;padding:14px;">
+            <div style="font-size:20px;margin-bottom:6px;">3️⃣</div>
+            <div style="font-size:12px;font-weight:700;margin-bottom:4px;">Encoding guardado</div>
+            <div style="font-size:11px;color:var(--text-3);">El estudiante ya puede usar asistencia facial</div>
+          </div>
+        </div>
+
+        <!-- Estado del registro activo -->
+        <div id="faceRegisterStatus" style="display:none;padding:14px;background:rgba(14,165,233,.08);border:1px solid rgba(14,165,233,.25);border-radius:8px;margin-bottom:16px;">
+          <div style="font-size:13px;font-weight:600;color:var(--blue);" id="faceRegisterMsg">Registrando...</div>
+          <div style="font-size:11px;color:var(--text-3);margin-top:4px;">Mantén el rostro frente a la cámara. No muevas la cabeza.</div>
+        </div>
+
+        <!-- Tabla de estudiantes con estado facial -->
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombres</th>
+              <th>Apellidos</th>
+              <th>Carrera</th>
+              <th>Ciclo</th>
+              <th>Cara registrada</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="facesBody">
+            <tr><td colspan="7" style="color:var(--text-3)">Cargando estudiantes...</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
   </main>
+
+  <script>
+    // Estilos para botones generados por JS
+    const extraStyles = document.createElement('style');
+    extraStyles.textContent = `
+      .danger {
+        background: rgba(248,113,113,.12); color: var(--red);
+        border: 1px solid rgba(248,113,113,.2); border-radius: 6px;
+        padding: 5px 10px; font-size: 12px; font-weight: 600;
+        cursor: pointer; font-family: inherit; transition: opacity .2s;
+      }
+      .danger:hover { opacity: .8; }
+      .edit {
+        background: rgba(14,165,233,.12); color: #0EA5E9;
+        border: 1px solid rgba(14,165,233,.25); border-radius: 6px;
+        padding: 5px 10px; font-size: 12px; font-weight: 600;
+        cursor: pointer; font-family: inherit; transition: opacity .2s;
+      }
+      .edit:hover { opacity: .8; }
+      .btn-cancel {
+        background: rgba(74,222,128,.1); color: #4ADE80;
+        border: 1px solid rgba(74,222,128,.25); border-radius: 8px;
+        padding: 8px 18px; font-size: 13px; font-weight: 600;
+        cursor: pointer; font-family: inherit; transition: opacity .2s;
+      }
+      .btn-cancel:hover { opacity: .8; }
+      .btn-face-reg {
+        background: rgba(20,184,166,.12); color: #14B8A6;
+        border: 1px solid rgba(20,184,166,.25); border-radius: 6px;
+        padding: 5px 10px; font-size: 12px; font-weight: 600;
+        cursor: pointer; font-family: inherit; transition: opacity .2s;
+      }
+      .btn-face-reg:hover { opacity: .8; }
+      .btn-face-del {
+        background: rgba(248,113,113,.12); color: #F87171;
+        border: 1px solid rgba(248,113,113,.2); border-radius: 6px;
+        padding: 5px 10px; font-size: 12px; font-weight: 600;
+        cursor: pointer; font-family: inherit; transition: opacity .2s;
+      }
+      .btn-face-del:hover { opacity: .8; }
+    `;
+    document.head.appendChild(extraStyles);
+
+    const API = "http://localhost:5000";
+
+    // ── CARGAR ESTADO FACIAL DE ESTUDIANTES ──────────────
+    async function loadFaceStatus() {
+      try {
+        const res  = await fetch(`${API}/api/camera/face-status`);
+        const data = await res.json();
+
+        if (!data.success) return;
+
+        const tbody = document.getElementById("facesBody");
+        tbody.innerHTML = "";
+
+        data.estudiantes.forEach(est => {
+          const tieneCara = est.tiene_cara;
+          tbody.innerHTML += `
+            <tr>
+              <td>${est.id}</td>
+              <td>${est.nombres}</td>
+              <td>${est.apellidos}</td>
+              <td>${est.carrera}</td>
+              <td>${est.ciclo}</td>
+              <td>
+                ${tieneCara
+                  ? '<span class="pill pill-green">✓ Registrada</span>'
+                  : '<span class="pill pill-yellow">Sin registrar</span>'
+                }
+              </td>
+              <td style="display:flex;gap:6px;">
+                ${!tieneCara
+                  ? `<button class="btn-face-reg" onclick="registerFace(${est.id}, '${est.nombres} ${est.apellidos}')">📷 Registrar</button>`
+                  : `<button class="btn-face-del" onclick="deleteFace(${est.id}, '${est.nombres} ${est.apellidos}')">🗑 Eliminar</button>`
+                }
+              </td>
+            </tr>
+          `;
+        });
+
+      } catch (e) {
+        console.error("Error cargando estado facial:", e);
+      }
+    }
+
+    // ── REGISTRAR CARA ────────────────────────────────────
+    async function registerFace(studentId, nombre) {
+      if (!confirm(`¿Registrar cara de ${nombre}?\n\nColoca a ${nombre} frente a la cámara y presiona Aceptar.`)) return;
+
+      const statusBox = document.getElementById("faceRegisterStatus");
+      const statusMsg = document.getElementById("faceRegisterMsg");
+
+      statusBox.style.display = "block";
+      statusMsg.textContent   = `📷 Capturando fotos de ${nombre}... (puede tardar 10-15 segundos)`;
+
+      try {
+        const res  = await fetch(`${API}/api/camera/register/${studentId}`, { method: "POST" });
+        const data = await res.json();
+
+        statusMsg.textContent = data.success
+          ? `✅ ${data.message}`
+          : `❌ ${data.message}`;
+
+        setTimeout(() => {
+          statusBox.style.display = "none";
+          loadFaceStatus();
+        }, 3000);
+
+      } catch (e) {
+        statusMsg.textContent = "❌ Error de conexión con el servidor";
+        setTimeout(() => { statusBox.style.display = "none"; }, 3000);
+      }
+    }
+
+    // ── ELIMINAR CARA ─────────────────────────────────────
+    async function deleteFace(studentId, nombre) {
+      if (!confirm(`¿Eliminar el registro facial de ${nombre}?`)) return;
+
+      try {
+        const res  = await fetch(`${API}/api/camera/face/${studentId}`, { method: "DELETE" });
+        const data = await res.json();
+        loadFaceStatus();
+      } catch (e) {
+        console.error("Error eliminando cara:", e);
+      }
+    }
+
+    window.registerFace = registerFace;
+    window.deleteFace   = deleteFace;
+
+    // ── NAVEGACIÓN ────────────────────────────────────────
+    document.querySelectorAll("[data-view-target]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.viewTarget;
+        document.querySelectorAll(".nav-link").forEach(l => l.classList.remove("active"));
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        document.querySelector(`[data-view="${target}"]`)?.classList.add("active");
+        document.getElementById(target)?.classList.add("active");
+        if (target === "facesView") loadFaceStatus();
+      });
+    });
+
+    document.querySelectorAll(".nav-link[data-view]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-link").forEach(l => l.classList.remove("active"));
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.view)?.classList.add("active");
+        if (btn.dataset.view === "facesView") loadFaceStatus();
+      });
+    });
+  </script>
 </div>
 
 <!-- JS — lógica intacta, solo los botones de eliminar usan las nuevas clases -->
@@ -904,6 +1147,7 @@
   document.head.appendChild(origDanger);
 </script>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script type="module" src="/src/admin/main.js"></script>
 
 </body>

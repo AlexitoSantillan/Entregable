@@ -1,5 +1,6 @@
 import sqlite3
 from pathlib import Path
+from werkzeug.security import generate_password_hash
 
 # Conexión a la base de datos
 DB_PATH = Path(__file__).resolve().parent / "db.sqlite"
@@ -21,8 +22,8 @@ CREATE TABLE IF NOT EXISTS users (
 # Usuario administrador de prueba
 cursor.execute("""
 INSERT OR IGNORE INTO users (name, email, password, role)
-VALUES ('Admin', 'admin@gmail.com', '1234', 'admin')
-""")
+VALUES (?, ?, ?, ?)
+""", ('Admin', 'admin@gmail.com', generate_password_hash('1234'), 'admin'))
 
 # ── ESTUDIANTES ───────────────────────────────────────────
 cursor.execute("""
@@ -64,6 +65,19 @@ CREATE TABLE IF NOT EXISTS attendance (
     FOREIGN KEY (student_id) REFERENCES students(id)
 )
 """)
+
+# ── ENCODINGS FACIALES DE USUARIOS (admin/teacher) ───────
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS user_face_encodings (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id        INTEGER NOT NULL,
+    encoding       BLOB    NOT NULL,
+    fecha_registro TEXT    NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+)
+""")
+conn.commit()
+print("   → Tabla: user_face_encodings")
 
 # Guardar cambios
 conn.commit()

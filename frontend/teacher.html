@@ -1,126 +1,745 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Panel Profesor</title>
-<link rel="stylesheet" href="/src/styles/main.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Profesor — ML Académico Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-deep:    #060D1F;
+      --bg-surface: #0D1728;
+      --bg-card:    #111C2E;
+      --bg-card2:   #152033;
+      --border:     #1E2F48;
+      --blue:       #0EA5E9;
+      --blue-dim:   #0369A1;
+      --violet:     #8B5CF6;
+      --teal:       #14B8A6;
+      --green:      #4ADE80;
+      --yellow:     #FBBF24;
+      --red:        #F87171;
+      --text-1:     #F0F6FF;
+      --text-2:     #94A3B8;
+      --text-3:     #4A6080;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg-deep);
+      color: var(--text-1);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(14,165,233,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(14,165,233,.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* HEADER */
+    header {
+      position: sticky; top: 0; z-index: 200;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 28px; height: 60px;
+      background: rgba(6,13,31,0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--teal), var(--blue));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+    }
+
+    .brand-text h1 { font-size: 14px; font-weight: 700; color: var(--text-1); }
+    .brand-text span { font-size: 11px; color: var(--text-3); }
+
+    .header-right { display: flex; align-items: center; gap: 16px; }
+
+    .status-live { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-3); }
+    .dot-live { width: 6px; height: 6px; background: var(--green); border-radius: 50%; animation: blink 2s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    .btn-logout {
+      background: transparent; color: var(--text-3);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 16px; font: inherit; font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: border-color .2s, color .2s;
+    }
+    .btn-logout:hover { border-color: var(--red); color: var(--red); }
+
+    /* SHELL */
+    .shell {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: calc(100vh - 60px);
+      position: relative; z-index: 1;
+    }
+
+    /* SIDEBAR */
+    nav {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 12px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+
+    .nav-label {
+      font-size: 10px; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--text-3);
+      padding: 0 10px; margin: 8px 0 6px;
+    }
+    .nav-label:first-child { margin-top: 0; }
+
+    .nav-link {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 9px 12px;
+      border: 0; border-radius: 8px;
+      background: transparent; color: var(--text-2);
+      cursor: pointer; font: inherit; font-size: 13px; font-weight: 500;
+      text-align: left; transition: background .15s, color .15s;
+    }
+    .nav-link:hover { background: rgba(14,165,233,.08); color: var(--text-1); }
+    .nav-link.active { background: rgba(14,165,233,.12); color: var(--blue); font-weight: 600; }
+    .nav-icon { font-size: 15px; flex-shrink: 0; }
+
+    .nav-bottom { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border); }
+
+    /* MAIN */
+    main { padding: 24px; display: grid; gap: 20px; align-content: start; overflow-x: hidden; }
+
+    .view { display: none; }
+    .view.active { display: grid; gap: 20px; }
+
+    /* SECTION */
+    section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .section-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
+    .section-head h2 { font-size: 15px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 3px; }
+    .section-head p { font-size: 12px; color: var(--text-3); }
+    h2 { font-size: 15px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 16px; }
+
+    /* PILLS */
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 20px;
+      font-size: 11px; font-weight: 700; letter-spacing: .03em;
+    }
+    .pill-green  { background: rgba(74,222,128,.12);  color: var(--green); }
+    .pill-yellow { background: rgba(251,191,36,.12);  color: var(--yellow); }
+    .pill-red    { background: rgba(248,113,113,.12); color: var(--red); }
+    .pill-blue   { background: rgba(14,165,233,.12);  color: var(--blue); }
+    .pill-dot { width:5px; height:5px; border-radius:50%; background:currentColor; }
+
+    /* METRICS */
+    .dashboard-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+    .metric {
+      background: var(--bg-card2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px;
+    }
+    .metric label {
+      display: block; font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .07em;
+      color: var(--text-3); margin-bottom: 8px;
+    }
+    .metric strong {
+      display: block; font-size: 34px; font-weight: 800;
+      letter-spacing: -.04em; color: var(--text-1); line-height: 1; margin-bottom: 6px;
+    }
+    .metric small { font-size: 11px; color: var(--text-3); }
+
+    .report-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .chart-box {
+      min-height: 260px;
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .chart-box h3 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: var(--text-2);
+    }
+
+    /* TABLES */
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 9px 12px; text-align: left; font-size: 13px; border-bottom: 1px solid var(--border); }
+    th { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); }
+    td { color: var(--text-2); }
+    td:first-child { color: var(--text-1); font-weight: 500; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(14,165,233,.03); }
+
+    /* FORMS */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px; margin-bottom: 14px;
+    }
+
+    input, select {
+      min-height: 38px; padding: 8px 12px;
+      border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg-surface); color: var(--text-1);
+      font: inherit; font-size: 13px; outline: none;
+      transition: border-color .2s;
+    }
+    input::placeholder { color: var(--text-3); }
+    input:focus, select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(14,165,233,.1); }
+    select option { background: var(--bg-card); }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 38px; padding: 8px 18px; border-radius: 8px; border: none;
+      font: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: opacity .2s, transform .15s;
+    }
+    .btn:hover { opacity: .88; transform: translateY(-1px); }
+    .btn-primary  { background: var(--blue); color: #fff; }
+    .btn-green    { background: rgba(74,222,128,.15); color: var(--green); border: 1px solid rgba(74,222,128,.3); }
+    .btn-red      { background: rgba(248,113,113,.15); color: var(--red); border: 1px solid rgba(248,113,113,.3); }
+    .btn-secondary { background: var(--bg-card2); color: var(--text-2); border: 1px solid var(--border); }
+
+    /* CAMERA SECTION */
+    .camera-layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 16px;
+    }
+
+    .camera-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      aspect-ratio: 16/9;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+
+    .camera-box img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .camera-placeholder {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 12px;
+      color: var(--text-3);
+    }
+
+    .camera-placeholder span { font-size: 48px; }
+    .camera-placeholder p { font-size: 13px; }
+
+    .camera-controls {
+      display: flex; gap: 8px; margin-top: 12px;
+    }
+
+    /* ATTENDANCE PANEL */
+    .attendance-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+
+    .attendance-panel h3 {
+      font-size: 13px; font-weight: 700;
+      color: var(--text-1); margin-bottom: 4px;
+    }
+
+    .attendance-count {
+      display: flex; align-items: baseline; gap: 6px;
+    }
+
+    .attendance-count strong {
+      font-size: 36px; font-weight: 900;
+      letter-spacing: -.04em; color: var(--green);
+    }
+
+    .attendance-count span { font-size: 12px; color: var(--text-3); }
+
+    .attendance-list {
+      flex: 1; overflow-y: auto; max-height: 280px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+
+    .attendance-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .attendance-item .nombre { font-weight: 600; color: var(--text-1); }
+    .attendance-item .hora   { color: var(--text-3); font-size: 11px; }
+
+    /* PREDICTION */
+    .prediction-layout { display: grid; grid-template-columns: 1fr 260px; gap: 16px; }
+
+    .risk-result {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 20px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+
+    .risk-badge {
+      display: inline-flex; align-items: center;
+      padding: 6px 14px; border-radius: 20px;
+      font-size: 12px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .05em; width: fit-content;
+      background: rgba(14,165,233,.12); color: var(--blue);
+      border: 1px solid rgba(14,165,233,.25);
+    }
+
+    #predictionResult {
+      font-size: 42px; font-weight: 900;
+      letter-spacing: -.04em; color: var(--text-1); line-height: 1;
+    }
+
+    .message { min-height: 22px; font-size: 12px; font-weight: 600; color: var(--blue); margin-bottom: 6px; }
+
+    /* DANGER */
+    .danger {
+      background: rgba(248,113,113,.12); color: var(--red);
+      border: 1px solid rgba(248,113,113,.2); border-radius: 6px;
+      padding: 5px 10px; font-size: 12px; font-weight: 600;
+      cursor: pointer; font-family: inherit; transition: opacity .2s;
+    }
+    .danger:hover { opacity: .8; }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+      nav { border-right: none; border-bottom: 1px solid var(--border); flex-direction: row; flex-wrap: wrap; padding: 10px; }
+      .nav-label, .nav-bottom { display: none; }
+      .dashboard-grid { grid-template-columns: 1fr 1fr; }
+      .camera-layout, .prediction-layout, .chart-grid { grid-template-columns: 1fr; }
+      header { padding: 0 16px; }
+      main { padding: 16px; }
+    }
+  </style>
 </head>
 
 <body>
 
+<!-- HEADER -->
 <header>
-  <h1>Panel Profesor</h1>
-  <span id="teacherName"></span>
-  <button id="logoutBtn">Cerrar Sesión</button>
+  <div class="brand">
+    <div class="brand-icon">🎓</div>
+    <div class="brand-text">
+      <h1>ML Académico Pro</h1>
+      <span>Panel Profesor · <span id="teacherName">Cargando...</span></span>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="status-live">
+      <div class="dot-live"></div>
+      Sistema operativo
+    </div>
+    <button class="btn-logout" id="logoutBtn">Salir →</button>
+  </div>
 </header>
 
 <div class="shell">
 
-<nav>
-  <button class="nav-link active" data-view="dashboardView">
-  📊 Dashboard
-  </button>
-
-  <button class="nav-link" data-view="studentsView">
-  🎓 Estudiantes
-  </button>
-
-  <button class="nav-link" data-view="attendanceView">
-  📷 Asistencia Facial
-  </button>
-
-  <button class="nav-link" data-view="predictionView">
-  🤖 Predicción IA
-  </button>
-</nav>
-
-<main>
-
-<div class="view active" id="dashboardView">
-  <h2>Dashboard Profesor</h2>
-
-  <div class="dashboard-grid">
-
-    <div class="metric">
-      <span>Estudiantes</span>
-      <strong id="totalStudents">0</strong>
-    </div>
-
-    <div class="metric">
-      <span>Asistencias Hoy</span>
-      <strong id="attendanceToday">0</strong>
-    </div>
-
-    <div class="metric">
-      <span>Riesgo Alto</span>
-      <strong id="riskHigh">0</strong>
-    </div>
-
-  </div>
-</div>
-
-<div class="view" id="studentsView">
-  <h2>Lista de Estudiantes</h2>
-
-  <table>
-    <thead>
-      <tr>
-        <th>Código</th>
-        <th>Nombres</th>
-        <th>Carrera</th>
-        <th>Ciclo</th>
-      </tr>
-    </thead>
-
-    <tbody id="studentsBody"></tbody>
-  </table>
-</div>
-
-<div class="view" id="attendanceView">
-
-  <h2>Asistencia</h2>
-
-  <button id="startCameraBtn">
-    Iniciar Cámara
-  </button>
-
-  <div id="cameraStatus">
-    Cámara detenida
-  </div>
-
-</div>
-
-<div class="view" id="predictionView">
-
-  <h2>Predicción Académica</h2>
-
-  <form id="predictionForm">
-
-    <input id="promedio" placeholder="Promedio">
-
-    <input id="asistencia" placeholder="Asistencia">
-
-    <input id="tareas" placeholder="Tareas Pendientes">
-
-    <input id="participacion" placeholder="Participación">
-
-    <button type="submit">
-      Calcular
+  <!-- SIDEBAR -->
+  <nav>
+    <div class="nav-label">Principal</div>
+    <button class="nav-link active" data-view="dashboardView">
+      <span class="nav-icon">📊</span> Dashboard
     </button>
+    <button class="nav-link" data-view="studentsView">
+      <span class="nav-icon">🎓</span> Estudiantes
+    </button>
+    <button class="nav-link" data-view="attendanceView">
+      <span class="nav-icon">📷</span> Asistencia Facial
+    </button>
+    <button class="nav-link" data-view="predictionView">
+      <span class="nav-icon">🤖</span> Predicción IA
+    </button>
+    <div class="nav-bottom">
+      <div class="nav-label">Sistema</div>
+      <button class="nav-link" style="color:var(--text-3);font-size:12px;">
+        <span class="nav-icon">🔗</span> API · localhost:5000
+      </button>
+    </div>
+  </nav>
 
-  </form>
+  <!-- MAIN -->
+  <main>
 
-  <h3 id="predictionResult">
-    Sin resultado
-  </h3>
+    <!-- ══ DASHBOARD ══ -->
+    <div class="view active" id="dashboardView">
+      <section>
+        <div class="section-head">
+          <div>
+            <h2>Dashboard del Profesor</h2>
+            <p>Resumen del día — asistencia, estudiantes y alertas de riesgo.</p>
+          </div>
+          <span class="pill pill-green"><span class="pill-dot"></span> Activo</span>
+        </div>
+      </section>
 
+      <section>
+        <div class="dashboard-grid">
+          <div class="metric">
+            <label>Estudiantes</label>
+            <strong id="totalStudents">—</strong>
+            <small>Total registrados</small>
+          </div>
+          <div class="metric">
+            <label>Asistencias hoy</label>
+            <strong id="attendanceToday">—</strong>
+            <small>Registradas por cámara</small>
+          </div>
+          <div class="metric">
+            <label>Riesgo alto</label>
+            <strong id="riskHigh">—</strong>
+            <small>Requieren atención</small>
+          </div>
+        </div>
+      </section>
+      <section>
+        <div class="report-actions">
+          <button class="btn btn-secondary" data-report="/api/reports/students.pdf">Estudiantes PDF</button>
+          <button class="btn btn-secondary" data-report="/api/reports/attendance.pdf">Asistencia PDF</button>
+          <button class="btn btn-secondary" data-report="/api/reports/risk.pdf">Riesgo PDF</button>
+        </div>
+      </section>
+
+      <section>
+        <div class="chart-grid">
+          <div class="chart-box">
+            <h3>Distribucion de riesgo</h3>
+            <canvas id="riskDistributionChart"></canvas>
+          </div>
+          <div class="chart-box">
+            <h3>Asistencia mensual</h3>
+            <canvas id="monthlyAttendanceChart"></canvas>
+          </div>
+          <div class="chart-box">
+            <h3>Promedio por carrera</h3>
+            <canvas id="careerAverageChart"></canvas>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ══ ESTUDIANTES ══ -->
+    <div class="view" id="studentsView">
+      <section>
+        <div class="section-head">
+          <div>
+            <h2>Lista de estudiantes</h2>
+            <p>Consulta de información académica del grupo.</p>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Nombres</th>
+              <th>Apellidos</th>
+              <th>Carrera</th>
+              <th>Ciclo</th>
+              <th>Promedio</th>
+              <th>Asistencia</th>
+              <th>Tareas</th>
+              <th>ParticipaciÃ³n</th>
+              <th>Riesgo</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="studentsBody"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <!-- ══ ASISTENCIA FACIAL ══ -->
+    <div class="view" id="attendanceView">
+
+      <section>
+        <div class="section-head">
+          <div>
+            <h2>Asistencia con reconocimiento facial</h2>
+            <p>Inicia la cámara para registrar asistencia automáticamente.</p>
+          </div>
+          <span class="pill pill-blue" id="cameraStatus">
+            <span class="pill-dot"></span> Cámara detenida
+          </span>
+        </div>
+
+        <div class="camera-layout">
+
+          <!-- VIDEO -->
+          <div>
+            <div class="camera-box" id="cameraBox">
+              <img id="cameraStream" alt="stream">
+              <div class="camera-placeholder" id="cameraPlaceholder">
+                <span>📷</span>
+                <p>Cámara sin iniciar</p>
+                <p style="font-size:11px;">Presiona "Iniciar cámara" para comenzar</p>
+              </div>
+            </div>
+            <div class="camera-controls">
+              <button class="btn btn-green" id="startCameraBtn">▶ Iniciar cámara</button>
+              <button class="btn btn-red"   id="stopCameraBtn" style="display:none;">⏹ Detener</button>
+              <button class="btn btn-secondary" onclick="refreshAttendance()">↻ Actualizar lista</button>
+            </div>
+          </div>
+
+          <!-- PANEL ASISTENCIAS -->
+          <div class="attendance-panel">
+            <div>
+              <h3>Registradas hoy</h3>
+              <div class="attendance-count">
+                <strong id="attendanceCount">0</strong>
+                <span>estudiantes presentes</span>
+              </div>
+            </div>
+
+            <div class="attendance-list" id="attendanceList">
+              <div style="font-size:12px;color:var(--text-3);text-align:center;padding:20px 0;">
+                Sin registros aún
+              </div>
+            </div>
+
+            <button class="btn btn-secondary" style="font-size:12px;" onclick="refreshAttendance()">
+              ↻ Actualizar
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- TABLA COMPLETA DEL DÍA -->
+      <section>
+        <div class="section-head">
+          <div>
+            <h2>Detalle de asistencias</h2>
+            <p id="fechaHoy"></p>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nombres</th>
+              <th>Apellidos</th>
+              <th>Carrera</th>
+              <th>Hora</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="attendanceTableBody">
+            <tr><td colspan="6" style="color:var(--text-3)">Sin asistencias registradas hoy</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+    </div>
+
+    <!-- ══ PREDICCIÓN ══ -->
+    <div class="view" id="predictionView">
+      <section>
+        <div class="section-head">
+          <div>
+            <h2>Predicción de riesgo académico</h2>
+            <p>Ingresa los datos del estudiante para evaluar su nivel de riesgo.</p>
+          </div>
+          <span class="pill pill-blue">Modelo activo</span>
+        </div>
+
+        <div class="prediction-layout">
+          <div>
+            <form id="predictionForm" class="form-grid">
+              <input id="promedio"      type="number" min="0" max="20" step="0.1" placeholder="Promedio (0–20)" required>
+              <input id="asistencia"    type="number" min="0" max="100" step="1"  placeholder="Asistencia %" required>
+              <input id="tareas"        type="number" min="0" step="1"            placeholder="Tareas pendientes" required>
+              <input id="participacion" type="number" min="0" max="100" step="1"  placeholder="Participación %" required>
+              <button type="submit" class="btn btn-primary">Calcular riesgo →</button>
+            </form>
+
+            <div style="margin-top:16px;padding:14px;background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;">
+              <p style="font-size:12px;color:var(--text-3);line-height:1.6;">
+                El modelo clasifica el riesgo en
+                <strong style="color:var(--green)">Bajo</strong>,
+                <strong style="color:var(--yellow)">Medio</strong> o
+                <strong style="color:var(--red)">Alto</strong>
+                según el historial académico del estudiante.
+              </p>
+            </div>
+          </div>
+
+          <div class="risk-result">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-3);">Resultado</div>
+            <span class="risk-badge" id="riskLevel">Sin calcular</span>
+            <div id="predictionResult" style="font-size:42px;font-weight:900;letter-spacing:-.04em;color:var(--text-1);line-height:1;">—</div>
+            <p id="riskRecommendation" style="font-size:13px;color:var(--text-2);line-height:1.6;">
+              Completa los datos para obtener una recomendación.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
 </div>
 
-</main>
+<script>
+  const API = "http://localhost:5000";
+  let   cameraActive = false;
 
-</div>
+  // ── CÁMARA ──────────────────────────────────────────────
+  document.getElementById("startCameraBtn").onclick = () => {
+    const img         = document.getElementById("cameraStream");
+    const placeholder = document.getElementById("cameraPlaceholder");
+    const statusPill  = document.getElementById("cameraStatus");
+    const startBtn    = document.getElementById("startCameraBtn");
+    const stopBtn     = document.getElementById("stopCameraBtn");
 
+    img.src         = `${API}/api/camera/attendance/stream`;
+    img.style.display = "block";
+    placeholder.style.display = "none";
+    startBtn.style.display    = "none";
+    stopBtn.style.display     = "inline-flex";
+    statusPill.className      = "pill pill-green";
+    statusPill.innerHTML      = '<span class="pill-dot"></span> Cámara activa';
+    cameraActive              = true;
+
+    // Actualizar lista de asistencias cada 5s mientras la cámara está activa
+    window._attendanceInterval = setInterval(refreshAttendance, 5000);
+    refreshAttendance();
+  };
+
+  document.getElementById("stopCameraBtn").onclick = () => {
+    const img         = document.getElementById("cameraStream");
+    const placeholder = document.getElementById("cameraPlaceholder");
+    const statusPill  = document.getElementById("cameraStatus");
+    const startBtn    = document.getElementById("startCameraBtn");
+    const stopBtn     = document.getElementById("stopCameraBtn");
+
+    img.src           = "";
+    img.style.display = "none";
+    placeholder.style.display = "flex";
+    startBtn.style.display    = "inline-flex";
+    stopBtn.style.display     = "none";
+    statusPill.className      = "pill pill-blue";
+    statusPill.innerHTML      = '<span class="pill-dot"></span> Cámara detenida';
+    cameraActive              = false;
+
+    clearInterval(window._attendanceInterval);
+  };
+
+  // ── ASISTENCIAS ─────────────────────────────────────────
+  async function refreshAttendance() {
+    try {
+      const res  = await fetch(`${API}/api/camera/attendance/today`);
+      const data = await res.json();
+
+      if (!data.success) return;
+
+      // Contador
+      document.getElementById("attendanceCount").textContent = data.total;
+      document.getElementById("attendanceToday").textContent = data.total;
+
+      // Lista lateral
+      const list = document.getElementById("attendanceList");
+      if (data.asistencias.length === 0) {
+        list.innerHTML = `<div style="font-size:12px;color:var(--text-3);text-align:center;padding:20px 0;">Sin registros aún</div>`;
+      } else {
+        list.innerHTML = data.asistencias.map(a => `
+          <div class="attendance-item">
+            <div>
+              <div class="nombre">${a.nombres} ${a.apellidos}</div>
+              <div class="hora">${a.carrera}</div>
+            </div>
+            <div class="hora">${a.hora}</div>
+          </div>
+        `).join("");
+      }
+
+      // Tabla completa
+      const tbody = document.getElementById("attendanceTableBody");
+      if (data.asistencias.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-3)">Sin asistencias registradas hoy</td></tr>`;
+      } else {
+        tbody.innerHTML = data.asistencias.map((a, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${a.nombres}</td>
+            <td>${a.apellidos}</td>
+            <td>${a.carrera}</td>
+            <td>${a.hora}</td>
+            <td><span class="pill pill-green">Presente</span></td>
+          </tr>
+        `).join("");
+      }
+
+    } catch (e) {
+      console.error("Error cargando asistencias:", e);
+    }
+  }
+
+  // Fecha de hoy
+  document.getElementById("fechaHoy").textContent =
+    "Fecha: " + new Date().toLocaleDateString("es-PE", {
+      weekday: "long", year: "numeric", month: "long", day: "numeric"
+    });
+
+  // Cargar asistencias al abrir la vista
+  document.querySelectorAll(".nav-link").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".nav-link").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.view).classList.add("active");
+      if (btn.dataset.view === "attendanceView") refreshAttendance();
+    });
+  });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script type="module" src="/src/teacher/main.js"></script>
 
 </body>
